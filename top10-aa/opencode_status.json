@@ -1,80 +1,12 @@
 {
-  "updated_utc": "2026-12-28T06:36Z",
+  "updated_utc": "2026-12-28T22:29Z",
   "source": "https://models.dev/api.json (opencode provider)",
   "note": "active = shown in opencode /models picker (keyless IP-limited, higher quota with Zen login). Free detected by cost==0, suffix fallback.",
   "free": {
-    "ling-2.6-flash-free": {
+    "mimo-v2-pro-free": {
       "status": "deprecated",
       "active": false,
-      "context": 262100,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "minimax-m3-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 200000,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "minimax-m2.5-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 204800,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "hy4-flash-free": {
-      "status": "active",
-      "active": true,
       "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "flint-v1.1-free": {
-      "status": "active",
-      "active": true,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "ring-2.6-1t-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262000,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "iceman-free": {
-      "status": "active",
-      "active": true,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "ling-3.1-flash-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
       "cost": {
         "input": 0,
         "output": 0,
@@ -91,26 +23,7 @@
         "cache_read": 0
       }
     },
-    "deepseek-v4.1-flash-free": {
-      "status": "active",
-      "active": true,
-      "context": 200000,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "north-mini-code-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 256000,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "muse-spark-1.2-contributor-free": {
+    "muse-spark-1.3-contributor-free": {
       "status": "deprecated",
       "active": false,
       "context": 1048576,
@@ -120,7 +33,26 @@
         "cache_read": 0
       }
     },
-    "longcat-2.5-free": {
+    "ring-2.6-1t-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262000,
+      "cost": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "minimax-m2.5-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 204800,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "step-5-preview-free": {
       "status": "deprecated",
       "active": false,
       "context": 1000000,
@@ -140,67 +72,7 @@
         "cache_read": 0
       }
     },
-    "muse-spark-1.3-contributor-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "glm-4.7-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 202752,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "qwen3.6-plus-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "ll-alpha-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "tinsel-alpha-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "seaglass-alpha-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "x-preview-f-free": {
+    "longcat-2.5-preview-free": {
       "status": "deprecated",
       "active": false,
       "context": 1000000,
@@ -210,29 +82,19 @@
         "cache_read": 0
       }
     },
-    "grok-code": {
+    "beam-free": {
       "status": "deprecated",
       "active": false,
-      "context": 256000,
+      "context": 1048576,
       "cost": {
         "input": 0,
         "output": 0,
-        "cache_read": 0,
-        "cache_write": 0
+        "cache_read": 0
       }
     },
-    "ling-3.0-tiny-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "glm-5.3-flash-free": {
-      "status": "deprecated",
-      "active": false,
+    "deepseek-v4.1-flash-free": {
+      "status": "active",
+      "active": true,
       "context": 200000,
       "cost": {
         "input": 0,
@@ -250,7 +112,28 @@
         "cache_read": 0
       }
     },
-    "deepseek-v4-flash-free": {
+    "space-bunny-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      }
+    },
+    "mimo-v2-omni-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "minimax-m3-free": {
       "status": "deprecated",
       "active": false,
       "context": 200000,
@@ -260,78 +143,30 @@
         "cache_read": 0
       }
     },
-    "step-5-preview-free": {
+    "hy3-free": {
       "status": "deprecated",
       "active": false,
-      "context": 1000000,
+      "context": 190000,
       "cost": {
         "input": 0,
         "output": 0,
         "cache_read": 0
       }
     },
-    "ling-3.0-flash-free": {
+    "nemotron-3-super-free": {
       "status": "deprecated",
       "active": false,
-      "context": 262144,
+      "context": 204800,
       "cost": {
         "input": 0,
         "output": 0,
         "cache_read": 0
       }
     },
-    "ling-3.0-flash-fin-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "mimo-v2-pro-free": {
-      "status": "deprecated",
-      "active": false,
+    "nemotron-3.5-super-vl-free": {
+      "status": "active",
+      "active": true,
       "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "fledge-alpha-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "mimo-v2-flash-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "exo-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0
-      }
-    },
-    "hy3-preview-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 256000,
       "cost": {
         "input": 0,
         "output": 0,
@@ -348,35 +183,93 @@
         "cache_read": 0
       }
     },
-    "space-bunny-free": {
+    "flint-40b-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "laguna-s-2.1-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 256000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "iceman-free": {
+      "status": "active",
+      "active": true,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "ling-3.0-tiny-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "nemotron-3.5-lightning-free": {
+      "status": "active",
+      "active": true,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "tinsel-alpha-free": {
       "status": "deprecated",
       "active": false,
       "context": 1048576,
       "cost": {
         "input": 0,
         "output": 0,
-        "cache_read": 0,
-        "cache_write": 0
+        "cache_read": 0
       }
     },
-    "trinity-large-preview-free": {
+    "subq-savant-1.4-free": {
       "status": "deprecated",
       "active": false,
-      "context": 131072,
+      "context": 4194304,
       "cost": {
         "input": 0,
-        "output": 0
+        "output": 0,
+        "cache_read": 0
       }
     },
-    "qwen4-max-free": {
+    "x-preview-f-free": {
       "status": "deprecated",
       "active": false,
       "context": 1000000,
       "cost": {
         "input": 0,
         "output": 0,
-        "cache_read": 0,
-        "cache_write": 0
+        "cache_read": 0
+      }
+    },
+    "flint-v1.1-free": {
+      "status": "active",
+      "active": true,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
       }
     },
     "inkling-2-small-free": {
@@ -400,70 +293,62 @@
         "cache_read": 0
       }
     },
-    "longcat-2.5-preview-free": {
+    "mimo-v2-flash-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "hy3-preview-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 256000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "muse-spark-1.2-contributor-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "qwen4-max-free": {
       "status": "deprecated",
       "active": false,
       "context": 1000000,
       "cost": {
         "input": 0,
         "output": 0,
-        "cache_read": 0
+        "cache_read": 0,
+        "cache_write": 0
       }
     },
-    "cat-jam-free": {
+    "grok-code": {
       "status": "deprecated",
       "active": false,
-      "context": 1048576,
+      "context": 256000,
       "cost": {
         "input": 0,
         "output": 0,
-        "cache_read": 0
+        "cache_read": 0,
+        "cache_write": 0
       }
     },
-    "kimi-k2.5-free": {
+    "minimax-m3.1-flash-free": {
       "status": "deprecated",
       "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "flint-40b-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 262144,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "minimax-m2.1-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 204800,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "pulse-alpha-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "beam-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 1048576,
+      "context": 1000000,
       "cost": {
         "input": 0,
         "output": 0,
@@ -480,19 +365,167 @@
         "cache_read": 0
       }
     },
-    "hy3-free": {
+    "qwen3.6-plus-free": {
       "status": "deprecated",
       "active": false,
-      "context": 190000,
+      "context": 262144,
       "cost": {
         "input": 0,
         "output": 0,
         "cache_read": 0
       }
     },
-    "nemotron-3.5-lightning-free": {
+    "ling-3.0-flash-fin-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "exo-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "big-pickle": {
       "status": "active",
       "active": true,
+      "context": 200000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      }
+    },
+    "deepseek-v4-flash-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 200000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "glm-5.3-flash-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 200000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "pulse-alpha-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "hy4-flash-free": {
+      "status": "active",
+      "active": true,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "minimax-m2.1-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 204800,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "fledge-alpha-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "longcat-2.5-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1000000,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "ling-3.0-flash-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "kimi-k2.5-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "ling-3.1-flash-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 262144,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "trinity-large-preview-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 131072,
+      "cost": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "seaglass-alpha-free": {
+      "status": "deprecated",
+      "active": false,
+      "context": 1048576,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "ll-alpha-free": {
+      "status": "deprecated",
+      "active": false,
       "context": 262144,
       "cost": {
         "input": 0,
@@ -520,39 +553,19 @@
         "cache_read": 0
       }
     },
-    "laguna-s-2.1-free": {
+    "glm-4.7-free": {
       "status": "deprecated",
       "active": false,
-      "context": 256000,
+      "context": 202752,
       "cost": {
         "input": 0,
         "output": 0,
         "cache_read": 0
       }
     },
-    "nemotron-3-super-free": {
+    "cat-jam-free": {
       "status": "deprecated",
       "active": false,
-      "context": 204800,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "subq-savant-1.4-free": {
-      "status": "deprecated",
-      "active": false,
-      "context": 4194304,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0
-      }
-    },
-    "nemotron-3.5-super-vl-free": {
-      "status": "active",
-      "active": true,
       "context": 1048576,
       "cost": {
         "input": 0,
@@ -560,35 +573,22 @@
         "cache_read": 0
       }
     },
-    "minimax-m3.1-flash-free": {
+    "ling-2.6-flash-free": {
       "status": "deprecated",
       "active": false,
-      "context": 1000000,
+      "context": 262100,
       "cost": {
         "input": 0,
-        "output": 0,
-        "cache_read": 0
+        "output": 0
       }
     },
-    "big-pickle": {
-      "status": "active",
-      "active": true,
-      "context": 200000,
-      "cost": {
-        "input": 0,
-        "output": 0,
-        "cache_read": 0,
-        "cache_write": 0
-      }
-    },
-    "mimo-v2-omni-free": {
+    "north-mini-code-free": {
       "status": "deprecated",
       "active": false,
-      "context": 262144,
+      "context": 256000,
       "cost": {
         "input": 0,
-        "output": 0,
-        "cache_read": 0
+        "output": 0
       }
     }
   }
