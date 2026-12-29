@@ -79,6 +79,7 @@ svg text.name{fill:var(--text);paint-order:stroke;stroke:var(--card);stroke-widt
 #tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;width:220px;box-shadow:0 6px 20px #0004}
 #tip b{display:block}
 #err{border:1px solid var(--bad);border-radius:8px;padding:10px 12px;color:var(--bad);overflow-wrap:anywhere}
+#stale{border:1px solid var(--warn);border-radius:8px;padding:10px 12px;color:var(--warn)}
 footer{padding-top:20px;padding-bottom:40px;font-size:13px;color:var(--muted)}
 footer details{border:0;margin:8px 0 0;padding:0}
 footer form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -97,6 +98,7 @@ footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card
 </header>
 <main>
   <div id="err" class="wide" role="alert" hidden></div>
+  <div id="stale" class="wide" role="status" hidden></div>
   <section class="picks wide" id="picks" aria-label="Top picks">
     <div><div class="k">Smartest free model</div><div class="v">…</div><div class="d">&nbsp;</div></div>
     <div><div class="k">Best value</div><div class="v">…</div><div class="d">&nbsp;</div></div>
@@ -435,9 +437,10 @@ function drawTable(host, id, cols, rows){
 // ---------- Free models ----------
 // AA Progress Index: covers older models that AA has dropped from the Intelligence Index.
 // The Action collects it into aa_progress.json. Without that file only models with an Intelligence score are ranked.
-let progress={};
+let progress={}, progressTime=null;
 async function fetchProgress(){
-  progress=(await fetchLocalJSON("./aa_progress.json"))?.models||{};
+  const j=await fetchLocalJSON("./aa_progress.json");
+  progress=j?.models||{}; progressTime=j?.updated_utc||null;
 }
 const normId=s=>String(s).split("/").pop().split(":")[0].toLowerCase().replace(/-free$/,"").replace(/[^a-z0-9]+/g,"-");
 // Extra ratings OpenRouter publishes with its model list.
@@ -667,14 +670,21 @@ function showTip(p){
 }
 
 // ---------- Load ----------
+// The Action runs every 6 hours but GitHub can start it late, so a day without an update means something is wrong.
+const STALE_HOURS=24;
+const ago=ms=>{ const m=Math.max(0,Math.round(ms/60000)); return m<60?m+" min":m<2880?Math.round(m/60)+" hours":Math.round(m/1440)+" days"; };
 function renderAge(){
-  const t=pickerStatus?.updated_utc?new Date(pickerStatus.updated_utc):lastDataTime;  // written by the sync job itself
-  if(!t||isNaN(t)){ el('age').textContent="Live data"; return; }
-  const min=Math.max(0,Math.round((Date.now()-t)/60000));
-  el('age').textContent="Data synced "+(min<60?min+" min ago":min<2880?Math.round(min/60)+" h ago":Math.round(min/1440)+" days ago");
-  el('age').className=min>1440?"warn":"";
-  el('age').title=t.toLocaleString();
+  const sources=[["Model data",pickerStatus?.updated_utc],["Progress scores",progressTime]]
+    .map(([name,t])=>({name, age:Date.now()-Date.parse(t)}));   // NaN when the file or its date is missing
+  const old=sources.filter(s=>!(s.age<=STALE_HOURS*3600000));
+  const known=sources.filter(s=>!isNaN(s.age));
+  el('age').textContent=known.length?"Data synced "+ago(Math.max(...known.map(s=>s.age)))+" ago":"Sync date unknown";
+  el('age').className=old.length?"warn":"";
+  el('stale').hidden=!old.length;
+  el('stale').innerHTML=old.map(s=>isNaN(s.age)?`${s.name}: the synced file or its date is missing.`:`${s.name}: last updated ${ago(s.age)} ago.`).join(" ")
+    +' Results may be out of date. <a href="https://github.com/gartkb/utils/actions" target="_blank" rel="noopener">Check the Action</a>';
 }
+setInterval(()=>{ if(paid.length) renderAge(); },600000);   // catches a tab left open
 let run=0;
 async function buildAll(force=false){
   const mine=++run;
