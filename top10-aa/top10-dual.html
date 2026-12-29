@@ -57,7 +57,6 @@ th.l,td.l{text-align:left}
 td.rank{color:var(--muted);width:32px;padding-left:0}
 td.model{white-space:normal;min-width:170px}
 td.model>a,td.model>b{font-weight:600}
-td.where{white-space:normal;min-width:120px}
 .score{font-weight:650}
 .by{color:var(--muted);font-size:13px}
 .id{display:block;border:0;background:none;padding:1px 0;min-height:24px;text-align:left;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
@@ -91,7 +90,7 @@ footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card
 <header>
   <div>
     <h1>Best free and best-value AI models</h1>
-    <p class="sub">Ranked by the Artificial Analysis (AA) Intelligence Index.</p>
+    <p class="sub">Ranked with Artificial Analysis (AA) ratings.</p>
   </div>
   <div class="fresh"><span id="age" role="status">Loading data…</span><button id="refreshBtn">Refresh</button></div>
 </header>
@@ -106,6 +105,7 @@ footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card
     <h2>Free models</h2>
     <p class="sub">Free on OpenRouter or in OpenCode. Click an ID to copy it.</p>
     <div id="leftBody" style="margin-top:14px"><p class="empty">Loading…</p></div>
+    <p class="note" id="freeNote"></p>
     <details id="unrated" hidden><summary id="unratedSum"></summary><div id="unratedBody" style="margin-top:8px"></div></details>
   </section>
   <section class="card">
@@ -139,7 +139,7 @@ footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card
 </main>
 <footer>
   <p id="log"></p>
-  <p>Data: <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a>, <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>, <a href="https://models.dev/" target="_blank" rel="noopener">models.dev</a>.</p>
+  <p>Data: <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a>, <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>, <a href="https://www.designarena.ai/" target="_blank" rel="noopener">Design Arena</a>, <a href="https://models.dev/" target="_blank" rel="noopener">models.dev</a>.</p>
   <details><summary>AA API key (backup only)</summary>
     <p style="margin-top:6px">Only used if the synced data file is missing. It stays in this browser and is sent only to Artificial Analysis.</p>
     <form id="keyForm"><input id="aaKey" type="password" autocomplete="off" aria-label="AA API key" placeholder="AA API key"><button>Save</button><button type="button" id="clearKey">Clear</button><span id="keyStatus" role="status" style="align-self:center"></span></form>
@@ -370,6 +370,12 @@ function resolveAAMatch(rawId, aaBySlug){
   const noVendor = s.replace(/^(google|meta|nvidia|deepseek|qwen|mistral|openai|anthropic)-/,"");
   if(aaBySlug.has(noVendor)) return {slug:noVendor, model:aaBySlug.get(noVendor)};
 
+  // AA sometimes puts the maker's name first, e.g. tencent-hy4-flash
+  for(const [aaSlug, model] of aaBySlug.entries()){
+    const maker=(model.model_creator?.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    if(maker && aaSlug===maker+"-"+s) return {slug:aaSlug, model};
+  }
+
   // Check prefix / stripped match
   for(const [aaSlug, model] of aaBySlug.entries()){
     if(aaSlug.replace(/-/g,"") === s.replace(/-/g,"")) return {slug:aaSlug, model};
@@ -426,7 +432,35 @@ function drawTable(host, id, cols, rows){
 }
 
 // ---------- Free models ----------
-function buildFree(orFree, opModels, aaBySlug){
+// AA Progress Index v1. AA rates older models on this after dropping them from the Intelligence Index.
+// The API doesn't include it, so these were copied by hand from artificialanalysis.ai/models/<slug>.
+const PROGRESS_DATE="29 Dec 2026";
+const PROGRESS={
+  "deepseek-v4-1-flash":336, "muse-ember-1-1":333, "glm-5-3":320, "tencent-hy4-flash":311, "mimo-v2-6-flash":308,
+  "nemotron-3-5-super-vl":283, "nvidia-nemotron-3-ultra-550b-a55b":271, "gemma-4-31b":253, "gemma-4-26b-a4b":243,
+  "nemotron-3-5-lightning":231, "lfm3-1-7b":230, "nemotron-3-nano-omni-30b-a3b":198
+};
+const normId=s=>String(s).split("/").pop().split(":")[0].toLowerCase().replace(/-free$/,"").replace(/[^a-z0-9]+/g,"-");
+// Design Arena's overall coding Elo, which OpenRouter publishes with its model list.
+function designScores(orModels){
+  const out=new Map();
+  for(const m of orModels){
+    const d=(m.benchmarks?.design_arena||[]).find(x=>x.arena==="models"&&x.category==="codecategories");
+    if(d) out.set(normId(m.id),d.elo);
+  }
+  return out;
+}
+// Order by Progress Index. A model with only an Intelligence score goes just above the first one it matches or beats.
+function rankFree(groups){
+  const list=groups.filter(g=>g.progress!=null).sort((a,b)=>b.progress-a.progress||(b.intel??0)-(a.intel??0));
+  for(const g of groups.filter(g=>g.progress==null&&g.intel!=null).sort((a,b)=>b.intel-a.intel)){
+    let i=list.findIndex(x=>x.intel!=null&&x.intel<=g.intel);
+    if(i<0) i=list.reduce((n,x,j)=>x.intel!=null?j+1:n,0);
+    list.splice(i,0,g);
+  }
+  return list;
+}
+function buildFree(orFree, opModels, aaBySlug, design){
   const rows=orFree.map(m=>{
     const match=findAAMatch(m.id, aaBySlug), supp=m.supported_parameters||[];
     const out=m.architecture?.output_modalities||[];
@@ -454,28 +488,32 @@ function buildFree(orFree, opModels, aaBySlug){
     intel:g.aa?.evaluations?.artificial_analysis_intelligence_index??null,
     code:g.aa?.evaluations?.artificial_analysis_coding_index??null,
     name:g.aa?baseName(g.aa.name||g.slug):g.rows[0].name.replace(/\s*\(free\)$/i,""),
+    progress:PROGRESS[g.slug]??null,
+    design:[...g.rows.map(r=>r.id), g.aa&&baseName(g.aa.name||"")].filter(Boolean).map(k=>design.get(normId(k))).find(v=>v!=null)??null,
     ctx:Math.max(...g.rows.map(r=>r.ctx))||null, uptime:null
   }));
 }
 
 function renderFree(){
-  const rated=freeGroups.filter(g=>g.intel!=null).sort((a,b)=>b.intel-a.intel);
-  const unrated=freeGroups.filter(g=>g.intel==null).sort((a,b)=>a.name.localeCompare(b.name));
+  const rated=rankFree(freeGroups);
+  const unrated=freeGroups.filter(g=>!rated.includes(g)).sort((a,b)=>a.name.localeCompare(b.name));
   rated.forEach((g,i)=>g.rank=i+1);
   const model={h:"Model",l:1,cls:"model",get:g=>g.name,html:g=>(g.aa?aaLink(g.slug,g.name):`<b>${esc(g.name)}</b>`)
-    +g.rows.map(r=>`<button class="id" data-copy="${esc(r.id)}" title="Copy ID">${esc(r.id)}</button>`).join("")};
+    +g.rows.map(r=>`<button class="id" data-copy="${esc(r.id)}" title="Copy ID">${esc(r.id)}</button>`+[r.src,...r.tags].map(t=>`<span class="tag">${esc(t)}</span>`).join("")).join("")};
   const rest=[
     {h:"Context",title:"Context window in tokens",get:g=>g.ctx,html:g=>fmtCtx(g.ctx)},
-    {h:"Uptime",title:"OpenRouter uptime over the last day. OpenCode doesn't publish one.",get:g=>g.uptime,html:g=>uptimeHtml(g.uptime)},
-    {h:"Free on",l:1,cls:"where",get:g=>g.rows[0].src,html:g=>g.rows.map(r=>[r.src,...r.tags].map(t=>`<span class="tag">${esc(t)}</span>`).join("")).join("")}
+    {h:"Uptime",title:"OpenRouter uptime over the last day. OpenCode doesn't publish one.",get:g=>g.uptime,html:g=>uptimeHtml(g.uptime)}
   ];
   const cols=[{h:"#",l:1,cls:"rank",get:g=>g.rank,html:g=>g.rank}, model,
-    {h:"Score",title:"AA Intelligence Index",cls:"score",get:g=>g.intel,html:g=>fmtNum(g.intel)}];
+    {h:"Progress",title:"AA Progress Index, copied "+PROGRESS_DATE,cls:"score",get:g=>g.progress,html:g=>fmtNum(g.progress)},
+    {h:"Intel",title:"AA Intelligence Index",get:g=>g.intel,html:g=>fmtNum(g.intel)}];
+  if(rated.some(g=>g.design!=null)) cols.push({h:"Design",title:"Design Arena coding Elo, from people voting on results",get:g=>g.design,html:g=>fmtNum(g.design)});
   if(rated.some(g=>g.code!=null)) cols.push({h:"Coding",title:"AA Coding Index",get:g=>g.code,html:g=>fmtNum(g.code)});
   if(rated.length) drawTable(el('leftBody'),"leftTable",[...cols,...rest],rated);
-  else el('leftBody').innerHTML='<p class="empty">No free model has an AA score right now.</p>';
+  else el('leftBody').innerHTML='<p class="empty">No free model has a rating right now.</p>';
+  el('freeNote').textContent=`Ranked by AA's Progress Index (copied ${PROGRESS_DATE}), which still covers models AA has dropped from its Intelligence Index. Design is Design Arena's coding Elo.`;
   el('unrated').hidden=!unrated.length;
-  el('unratedSum').textContent=`${unrated.length} more free model${unrated.length===1?"":"s"} without an AA score`;
+  el('unratedSum').textContent=`${unrated.length} more free model${unrated.length===1?"":"s"} without a rating`;
   drawTable(el('unratedBody'),"unratedTable",[model,...rest],unrated);
 }
 
@@ -540,11 +578,11 @@ function renderPaid(){
 }
 
 function renderPicks(best, usable){
-  const free=freeGroups.filter(g=>g.intel!=null).sort((a,b)=>b.intel-a.intel)[0];
+  const free=rankFree(freeGroups)[0];
   const smart=[...paid].sort((a,b)=>b.intel-a.intel||(cost(a)??Infinity)-(cost(b)??Infinity))[0];
   const pick=(k,m,d)=>`<div><div class="k">${esc(k)}</div><div class="v">${m?aaLink(m.slug,m.name):"None"}</div><div class="d">${esc(m?d(m):"No match right now")}</div></div>`;
   const line=m=>`Scores ${fmtNum(m.intel)}, ${cost(m)==null?"cost unknown":usd(cost(m))+" "+costUnit()}`;
-  el('picks').innerHTML=pick("Smartest free model",free,g=>`Scores ${fmtNum(g.intel)}, free on ${[...new Set(g.rows.map(r=>r.src))].join(" and ")}`)
+  el('picks').innerHTML=pick("Smartest free model",free,g=>`${g.intel!=null?"Scores "+fmtNum(g.intel):"Progress Index "+fmtNum(g.progress)}, free on ${[...new Set(g.rows.map(r=>r.src))].join(" and ")}`)
     +pick(`Best value scoring ${prefs.min}+`,best,line)+pick("Smartest overall",smart,line);
 }
 
@@ -625,7 +663,7 @@ async function buildAll(force=false){
   try{
     const [orData,opData,aaData]=await Promise.all([fetchORModels(),fetchOpencodeModels(),fetchAA(force),fetchPickerStatus()]);
     const orFree=buildFreeUniverse(orData), aaBySlug=new Map(aaData.filter(m=>m.slug).map(m=>[m.slug,m]));
-    freeGroups=buildFree(orFree,opData,aaBySlug);
+    freeGroups=buildFree(orFree,opData,aaBySlug,designScores(orData));
     freeNames=new Set(freeGroups.filter(g=>g.aa).map(g=>g.name));
     paid=buildPaid(aaData,orData);
     renderAge(); renderFree(); renderPaid();
