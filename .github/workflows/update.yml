@@ -179,11 +179,57 @@ jobs:
           print(f"status entries={len(status_map)} pruned={len(lst)-len(pruned)} remaining={len(pruned)}")
           PY
 
+      - name: Fetch AA Progress Index
+        run: |
+          python3 << 'PY'
+          # AA's API has no Progress Index, so read it from the page that lists every model.
+          # Any problem keeps the existing file, so a page redesign can't break the site.
+          import datetime, json, re, sys, urllib.request
+
+          URL = "https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index"
+          OUT = "top10-aa/aa_progress.json"
+
+          try:
+              req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) top10-aa-bot"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  html = r.read().decode("utf-8")
+              # The data is JSON inside the page's Next.js script chunks.
+              chunks = re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html)
+              text = "".join(json.loads(c) for c in chunks)
+              scores = {}
+              for m in re.finditer(r'"models":(?=\[\{)', text):
+                  try:
+                      rows, _ = json.JSONDecoder().raw_decode(text, m.end())
+                  except ValueError:
+                      continue
+                  for row in rows:
+                      v = row.get("progressIndex")
+                      if row.get("slug") and isinstance(v, (int, float)):
+                          scores[row["slug"]] = round(v, 1)
+          except Exception as e:
+              print(f"::warning::Progress Index fetch failed ({e}), keeping existing file")
+              sys.exit(0)
+
+          if len(scores) < 300:
+              print(f"::warning::only {len(scores)} Progress Index scores found, keeping existing file")
+              sys.exit(0)
+
+          out = {
+              "updated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+              "source": URL,
+              "models": dict(sorted(scores.items())),
+          }
+          with open(OUT, "w") as f:
+              json.dump(out, f, indent=1)
+          print(f"wrote {len(scores)} Progress Index scores")
+          PY
+
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add top10-aa/aa_models.json top10-aa/or_models.json top10-aa/opencode_models.json top10-aa/opencode_status.json
+          if [ -f top10-aa/aa_progress.json ]; then git add top10-aa/aa_progress.json; fi
           if ! git diff --staged --quiet; then
             git commit -m "chore: update model data $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
