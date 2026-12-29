@@ -82,7 +82,7 @@ footer{padding-top:20px;padding-bottom:40px;font-size:13px;color:var(--muted)}
 footer details{border:0;margin:8px 0 0;padding:0}
 footer form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:260px}
-@media(min-width:1180px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.wide{grid-column:1/-1}}
+@media(min-width:1280px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
 @media(max-width:640px){h1{font-size:24px}.picks{grid-template-columns:minmax(0,1fr)}.picks>div{padding:12px 16px}.picks>div+div{border-left:0;border-top:1px solid var(--line)}td.model{min-width:140px}svg{height:360px}button{min-height:40px}}
 </style>
 </head>
@@ -432,21 +432,20 @@ function drawTable(host, id, cols, rows){
 }
 
 // ---------- Free models ----------
-// AA Progress Index v1. AA rates older models on this after dropping them from the Intelligence Index.
-// The API doesn't include it, so these were copied by hand from artificialanalysis.ai/models/<slug>.
-const PROGRESS_DATE="29 Dec 2026";
-const PROGRESS={
-  "deepseek-v4-1-flash":336, "muse-ember-1-1":333, "glm-5-3":320, "tencent-hy4-flash":311, "mimo-v2-6-flash":308,
-  "nemotron-3-5-super-vl":283, "nvidia-nemotron-3-ultra-550b-a55b":271, "gemma-4-31b":253, "gemma-4-26b-a4b":243,
-  "nemotron-3-5-lightning":231, "lfm3-1-7b":230, "nemotron-3-nano-omni-30b-a3b":198
-};
+// AA Progress Index: covers older models that AA has dropped from the Intelligence Index.
+// The Action collects it into aa_progress.json. Without that file the list falls back to Intelligence.
+let progress={};
+async function fetchProgress(){
+  progress=(await fetchLocalJSON("./aa_progress.json"))?.models||{};
+}
 const normId=s=>String(s).split("/").pop().split(":")[0].toLowerCase().replace(/-free$/,"").replace(/[^a-z0-9]+/g,"-");
-// Design Arena's overall coding Elo, which OpenRouter publishes with its model list.
-function designScores(orModels){
+// Extra ratings OpenRouter publishes with its model list.
+function orRatings(orModels){
   const out=new Map();
   for(const m of orModels){
-    const d=(m.benchmarks?.design_arena||[]).find(x=>x.arena==="models"&&x.category==="codecategories");
-    if(d) out.set(normId(m.id),d.elo);
+    const design=(m.benchmarks?.design_arena||[]).find(x=>x.arena==="models"&&x.category==="codecategories")?.elo??null;
+    const agent=m.benchmarks?.artificial_analysis?.coding_agent_index??null, k=normId(m.id), old=out.get(k);
+    if(design!=null||agent!=null) out.set(k,{design:design??old?.design??null, agent:agent??old?.agent??null});
   }
   return out;
 }
@@ -460,7 +459,7 @@ function rankFree(groups){
   }
   return list;
 }
-function buildFree(orFree, opModels, aaBySlug, design){
+function buildFree(orFree, opModels, aaBySlug, ratings){
   const rows=orFree.map(m=>{
     const match=findAAMatch(m.id, aaBySlug), supp=m.supported_parameters||[];
     const out=m.architecture?.output_modalities||[];
@@ -486,10 +485,10 @@ function buildFree(orFree, opModels, aaBySlug, design){
   }
   return [...groups.values()].map(g=>({...g,
     intel:g.aa?.evaluations?.artificial_analysis_intelligence_index??null,
-    code:g.aa?.evaluations?.artificial_analysis_coding_index??null,
     name:g.aa?baseName(g.aa.name||g.slug):g.rows[0].name.replace(/\s*\(free\)$/i,""),
-    progress:PROGRESS[g.slug]??null,
-    design:[...g.rows.map(r=>r.id), g.aa&&baseName(g.aa.name||"")].filter(Boolean).map(k=>design.get(normId(k))).find(v=>v!=null)??null,
+    progress:progress[g.slug]??null,
+    wait:g.aa?.performance_v3?.mean_time_to_first_answer_token_seconds??null,
+    ...([...g.rows.map(r=>r.id), g.aa&&baseName(g.aa.name||"")].filter(Boolean).map(k=>ratings.get(normId(k))).find(Boolean)||{design:null,agent:null}),
     ctx:Math.max(...g.rows.map(r=>r.ctx))||null, uptime:null
   }));
 }
@@ -505,13 +504,15 @@ function renderFree(){
     {h:"Uptime",title:"OpenRouter uptime over the last day. OpenCode doesn't publish one.",get:g=>g.uptime,html:g=>uptimeHtml(g.uptime)}
   ];
   const cols=[{h:"#",l:1,cls:"rank",get:g=>g.rank,html:g=>g.rank}, model,
-    {h:"Progress",title:"AA Progress Index, copied "+PROGRESS_DATE,cls:"score",get:g=>g.progress,html:g=>fmtNum(g.progress)},
-    {h:"Intel",title:"AA Intelligence Index",get:g=>g.intel,html:g=>fmtNum(g.intel)}];
-  if(rated.some(g=>g.design!=null)) cols.push({h:"Design",title:"Design Arena coding Elo, from people voting on results",get:g=>g.design,html:g=>fmtNum(g.design)});
-  if(rated.some(g=>g.code!=null)) cols.push({h:"Coding",title:"AA Coding Index",get:g=>g.code,html:g=>fmtNum(g.code)});
+    {h:"Progress",title:"AA Progress Index: general ability, old and new models on one scale",cls:"score",get:g=>g.progress,html:g=>fmtNum(g.progress)},
+    {h:"Intel",title:"AA Intelligence Index: current models only",get:g=>g.intel,html:g=>fmtNum(g.intel)},
+    {h:"Agent",title:"AA Coding Agent Index: how well it works inside a coding agent",get:g=>g.agent,html:g=>fmtNum(g.agent)},
+    {h:"Design",title:"Design Arena coding Elo, from people voting on results",get:g=>g.design,html:g=>fmtNum(g.design)},
+    {h:"Wait",low:1,title:"Average seconds until the answer starts, measured by AA. Free versions may be slower.",get:g=>g.wait,html:g=>g.wait==null?"—":fmtNum(g.wait)+" s"}
+  ].filter(c=>["#","Model"].includes(c.h)||rated.some(g=>c.get(g)!=null));
   if(rated.length) drawTable(el('leftBody'),"leftTable",[...cols,...rest],rated);
   else el('leftBody').innerHTML='<p class="empty">No free model has a rating right now.</p>';
-  el('freeNote').textContent=`Ranked by AA's Progress Index (copied ${PROGRESS_DATE}), which still covers models AA has dropped from its Intelligence Index. Design is Design Arena's coding Elo.`;
+  el('freeNote').textContent="Ranked by Progress, which rates old and new models on one scale. Agent is for coding agents like OpenCode. Wait is AA's measured time before an answer starts; free versions may be slower.";
   el('unrated').hidden=!unrated.length;
   el('unratedSum').textContent=`${unrated.length} more free model${unrated.length===1?"":"s"} without a rating`;
   drawTable(el('unratedBody'),"unratedTable",[model,...rest],unrated);
@@ -661,9 +662,9 @@ async function buildAll(force=false){
   const mine=++run;
   el('err').hidden=true; el('refreshBtn').disabled=true;
   try{
-    const [orData,opData,aaData]=await Promise.all([fetchORModels(),fetchOpencodeModels(),fetchAA(force),fetchPickerStatus()]);
+    const [orData,opData,aaData]=await Promise.all([fetchORModels(),fetchOpencodeModels(),fetchAA(force),fetchPickerStatus(),fetchProgress()]);
     const orFree=buildFreeUniverse(orData), aaBySlug=new Map(aaData.filter(m=>m.slug).map(m=>[m.slug,m]));
-    freeGroups=buildFree(orFree,opData,aaBySlug,designScores(orData));
+    freeGroups=buildFree(orFree,opData,aaBySlug,orRatings(orData));
     freeNames=new Set(freeGroups.filter(g=>g.aa).map(g=>g.name));
     paid=buildPaid(aaData,orData);
     renderAge(); renderFree(); renderPaid();
