@@ -58,6 +58,7 @@ td.rank{color:var(--muted);width:32px;padding-left:0}
 td.model{white-space:normal;min-width:170px}
 td.model>a,td.model>b{font-weight:600}
 .score{font-weight:650}
+.est{font-weight:400;color:var(--muted)}
 .by{color:var(--muted);font-size:13px}
 .id{display:block;border:0;background:none;padding:1px 0;min-height:24px;text-align:left;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
 .id:hover{color:var(--text);text-decoration:underline}
@@ -433,7 +434,7 @@ function drawTable(host, id, cols, rows){
 
 // ---------- Free models ----------
 // AA Progress Index: covers older models that AA has dropped from the Intelligence Index.
-// The Action collects it into aa_progress.json. Without that file the list falls back to Intelligence.
+// The Action collects it into aa_progress.json. Without that file only models with an Intelligence score are ranked.
 let progress={};
 async function fetchProgress(){
   progress=(await fetchLocalJSON("./aa_progress.json"))?.models||{};
@@ -449,16 +450,33 @@ function orRatings(orModels){
   }
   return out;
 }
-// Order by Progress Index. A model with only an Intelligence score goes just above the first one it matches or beats.
-function rankFree(groups){
-  const list=groups.filter(g=>g.progress!=null).sort((a,b)=>b.progress-a.progress||(b.intel??0)-(a.intel??0));
-  for(const g of groups.filter(g=>g.progress==null&&g.intel!=null).sort((a,b)=>b.intel-a.intel)){
-    let i=list.findIndex(x=>x.intel!=null&&x.intel<=g.intel);
-    if(i<0) i=list.reduce((n,x,j)=>x.intel!=null?j+1:n,0);
-    list.splice(i,0,g);
+// Turns a Progress score into an equivalent Intelligence score, using the models that have both.
+// The curve never goes down as Progress rises, with straight lines between its points. Rebuilt on every load.
+function progressToIntel(aaList){
+  const pairs=aaList.map(m=>({x:progress[m.slug], y:m.evaluations?.artificial_analysis_intelligence_index}))
+    .filter(p=>p.x!=null&&p.y!=null).sort((a,b)=>a.x-b.x);
+  if(pairs.length<20) return ()=>null;
+  const c=[];
+  for(const p of pairs){
+    c.push({...p,n:1});
+    while(c.length>1&&c.at(-2).y>=c.at(-1).y){   // out of order: average the two together
+      const b=c.pop(), a=c.pop(), n=a.n+b.n;
+      c.push({x:(a.x*a.n+b.x*b.n)/n, y:(a.y*a.n+b.y*b.n)/n, n});
+    }
   }
-  return list;
+  const lo=c[0], hi=c.at(-1);
+  return x=>{
+    if(x==null) return null;
+    if(x<=lo.x) return {v:lo.y, below:x<pairs[0].x};   // below every scored model: only an upper limit
+    if(x>=hi.x) return {v:hi.y};
+    const i=c.findIndex(q=>q.x>=x), a=c[i-1], b=c[i];
+    return {v:a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x)};
+  };
 }
+// Intelligence first, real or converted. Progress settles ties, and orders any model that couldn't be converted.
+const rankFree=groups=>groups.filter(g=>g.intel!=null||g.progress!=null)
+  .sort((a,b)=>(b.score??-1)-(a.score??-1)||(b.progress??0)-(a.progress??0));
+const intelText=g=>g.intel!=null?fmtNum(g.intel):!g.est?"—":(g.est.below?"<":"~")+fmtNum(g.est.v);
 function buildFree(orFree, opModels, aaBySlug, ratings){
   const rows=orFree.map(m=>{
     const match=findAAMatch(m.id, aaBySlug), supp=m.supported_parameters||[];
@@ -504,15 +522,15 @@ function renderFree(){
     {h:"Uptime",title:"OpenRouter uptime over the last day. OpenCode doesn't publish one.",get:g=>g.uptime,html:g=>uptimeHtml(g.uptime)}
   ];
   const cols=[{h:"#",l:1,cls:"rank",get:g=>g.rank,html:g=>g.rank}, model,
-    {h:"Progress",title:"AA Progress Index: general ability, old and new models on one scale",cls:"score",get:g=>g.progress,html:g=>fmtNum(g.progress)},
-    {h:"Intel",title:"AA Intelligence Index: current models only",get:g=>g.intel,html:g=>fmtNum(g.intel)},
+    {h:"Intel",title:"AA Intelligence Index. ~ means converted from Progress.",cls:"score",get:g=>g.score,html:g=>g.intel!=null?fmtNum(g.intel):`<span class="est" title="Converted from Progress">${esc(intelText(g))}</span>`},
+    {h:"Progress",title:"AA Progress Index: general ability, old and new models on one scale",get:g=>g.progress,html:g=>fmtNum(g.progress)},
     {h:"Agent",title:"AA Coding Agent Index: how well it works inside a coding agent",get:g=>g.agent,html:g=>fmtNum(g.agent)},
     {h:"Design",title:"Design Arena coding Elo, from people voting on results",get:g=>g.design,html:g=>fmtNum(g.design)},
     {h:"Wait",low:1,title:"Average seconds until the answer starts, measured by AA. Free versions may be slower.",get:g=>g.wait,html:g=>g.wait==null?"—":fmtNum(g.wait)+" s"}
   ].filter(c=>["#","Model"].includes(c.h)||rated.some(g=>c.get(g)!=null));
   if(rated.length) drawTable(el('leftBody'),"leftTable",[...cols,...rest],rated);
   else el('leftBody').innerHTML='<p class="empty">No free model has a rating right now.</p>';
-  el('freeNote').textContent="Ranked by Progress, which rates old and new models on one scale. Agent is for coding agents like OpenCode. Wait is AA's measured time before an answer starts; free versions may be slower.";
+  el('freeNote').textContent="Ranked by AA Intelligence. A ~ score is converted from Progress for models AA no longer scores, and is usually within 2 points, sometimes 5. Agent is for coding agents like OpenCode. Wait is AA's measured time before an answer starts; free versions may be slower.";
   el('unrated').hidden=!unrated.length;
   el('unratedSum').textContent=`${unrated.length} more free model${unrated.length===1?"":"s"} without a rating`;
   drawTable(el('unratedBody'),"unratedTable",[model,...rest],unrated);
@@ -583,7 +601,7 @@ function renderPicks(best, usable){
   const smart=[...paid].sort((a,b)=>b.intel-a.intel||(cost(a)??Infinity)-(cost(b)??Infinity))[0];
   const pick=(k,m,d)=>`<div><div class="k">${esc(k)}</div><div class="v">${m?aaLink(m.slug,m.name):"None"}</div><div class="d">${esc(m?d(m):"No match right now")}</div></div>`;
   const line=m=>`Scores ${fmtNum(m.intel)}, ${cost(m)==null?"cost unknown":usd(cost(m))+" "+costUnit()}`;
-  el('picks').innerHTML=pick("Smartest free model",free,g=>`${g.intel!=null?"Scores "+fmtNum(g.intel):"Progress Index "+fmtNum(g.progress)}, free on ${[...new Set(g.rows.map(r=>r.src))].join(" and ")}`)
+  el('picks').innerHTML=pick("Smartest free model",free,g=>`${g.score!=null?"Scores "+intelText(g):"Progress Index "+fmtNum(g.progress)}, free on ${[...new Set(g.rows.map(r=>r.src))].join(" and ")}`)
     +pick(`Best value scoring ${prefs.min}+`,best,line)+pick("Smartest overall",smart,line);
 }
 
@@ -665,6 +683,8 @@ async function buildAll(force=false){
     const [orData,opData,aaData]=await Promise.all([fetchORModels(),fetchOpencodeModels(),fetchAA(force),fetchPickerStatus(),fetchProgress()]);
     const orFree=buildFreeUniverse(orData), aaBySlug=new Map(aaData.filter(m=>m.slug).map(m=>[m.slug,m]));
     freeGroups=buildFree(orFree,opData,aaBySlug,orRatings(orData));
+    const convert=progressToIntel(aaData);
+    for(const g of freeGroups){ g.est=g.intel==null?convert(g.progress):null; g.score=g.intel??g.est?.v??null; }
     freeNames=new Set(freeGroups.filter(g=>g.aa).map(g=>g.name));
     paid=buildPaid(aaData,orData);
     renderAge(); renderFree(); renderPaid();
