@@ -3,169 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Which free AI models score highest, and which paid models give the most intelligence per dollar. Uses Artificial Analysis, OpenRouter and OpenCode data.">
 <title>AA Top 10 — Free vs Value</title>
 <style>
-:root{--bg:#0f1115;--card:#1a1d23;--border:#2a2e38;--text:#e6e8eb;--muted:#9aa0b0;--accent:#6aa9ff;--green:#2ecc71;--yellow:#f1c40f;--red:#e74c3c;--gold:#f39c12}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-header h1{margin:0;font-size:16px;letter-spacing:-0.02em}
-header .controls{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input[type=password],input[type=text]{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-size:12px;width:240px}
-button{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
-button.primary{background:var(--accent);color:#0b0e14;border-color:var(--accent);font-weight:600}
-button.active{background:var(--accent);color:#0b0e14;border-color:var(--accent)}
-button:disabled{opacity:0.5;cursor:not-allowed}
-.badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:500}
-.badge.ok{border-color:#1f6b3a;background:#102818;color:var(--green)}
-.badge.warn{border-color:#7a6510;background:#2d2509;color:var(--yellow)}
-.badge.bad{border-color:#7a1f1f;background:#2b0e0e;color:var(--red)}
-.status{font-size:12px;color:var(--muted)}
-main{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
-.card h2{margin:0 0 4px;font-size:14px}
-.card .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
-.right-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:8px;background:#0b0d11;border:1px solid var(--border);border-radius:8px}
-.right-controls label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.right-controls input[type=range]{width:140px}
-.toggle{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
-.toggle button{border:none;border-radius:0;padding:5px 10px;font-size:11px}
-.toggle button.active{background:var(--accent);color:#0b0e14}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{font-weight:600;text-align:left;color:var(--muted);border-bottom:1px solid var(--border);padding:6px 4px;cursor:pointer;user-select:none;white-space:nowrap}
-th:hover{color:var(--text)}
-th.sorted-asc::after{content:" ▲";font-size:9px;color:var(--accent)}
-th.sorted-desc::after{content:" ▼";font-size:9px;color:var(--accent)}
-td{padding:6px 4px;border-bottom:1px solid #222631;vertical-align:top}
-tr:hover td{background:#1e222b}
-tr.unranked td{opacity:0.8}
-tr.unranked .rank{color:var(--muted)}
-.rank{font-weight:700;width:28px}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
-.pill{font-size:10px;padding:2px 5px;border-radius:999px;background:#222631;border:1px solid var(--border);color:var(--muted)}
-.pill.free{background:#1a2e1a;border-color:#2a5a2a;color:#8fdb8f}
-.small{font-size:11px;color:var(--muted)}
-.scatter-wrap{grid-column:1 / -1}
-canvas{width:100%;height:420px;background:#0b0d11;border:1px solid var(--border);border-radius:8px;display:block}
-#err{margin:12px 16px;padding:10px;border:1px solid #7a1f1f;background:#2a1212;border-radius:8px;font-size:12px;display:none;white-space:pre-wrap}
-#log{margin:0 16px 12px;padding:8px;border:1px dashed var(--border);border-radius:8px;font-size:11px;color:var(--muted);white-space:pre-wrap}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-.link-btn{background:none;border:none;color:var(--accent);font-size:11px;padding:0;cursor:pointer;text-decoration:none}
-.link-btn:hover{text-decoration:underline}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal-overlay.open{display:flex}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:10px;max-width:900px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,0.5)}
-.modal header{position:static;background:none;border-bottom:1px solid var(--border);padding:12px 14px;display:flex;gap:10px;align-items:center}
-.modal header h3{margin:0;font-size:13px}
-.modal header .x{margin-left:auto}
-.modal .modal-sub{padding:8px 14px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)}
-.modal .modal-body{padding:10px 14px;overflow:auto}
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#1a1d23);--sunk:light-dark(#eceef2,#12151a);
+  --line:light-dark(#d9dce3,#2a2e38);--text:light-dark(#171a21,#e6e8eb);--muted:light-dark(#5a6172,#9aa0b0);
+  --accent:light-dark(#1a62bd,#6aa9ff);--on-accent:light-dark(#fff,#0b0e14);
+  --free:light-dark(#257de0,#338ced);--pick:light-dark(#f47230,#e76624);--dot:light-dark(#b3b9c6,#4a5162);
+  --good:light-dark(#1b7038,#5fd38a);--warn:light-dark(#7d5a00,#f1c40f);--bad:light-dark(#b3261e,#ff8a7d)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header,main,footer{max-width:1400px;margin:0 auto;padding:0 16px}
+header{padding-top:24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+h2{margin:0;font-size:18px;line-height:1.3}
+p{margin:0}
+.sub{color:var(--muted);font-size:14px;margin-top:4px;max-width:75ch}
+.fresh{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:20px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px}
+.picks>div{padding:16px}.picks>div+div{border-left:1px solid var(--line)}
+.picks .k{color:var(--muted);font-size:14px}
+.picks .v{font-size:20px;font-weight:650;line-height:1.25;margin:2px 0}
+.picks .d{font-size:14px;color:var(--muted)}
+.card{align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 8px;font-size:14px}
+.controls label{display:flex;align-items:center;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+input[type=range]{width:130px}
+output{font-variant-numeric:tabular-nums;min-width:2ch}
+.scroll{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;border-bottom:1px solid var(--line);padding:0;white-space:nowrap;font-weight:400}
+th button{border:0;background:none;padding:6px 8px;color:var(--muted);font-size:13px;font-weight:600}
+th button:hover{color:var(--text)}
+th[aria-sort] button{color:var(--text)}
+th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--sunk)}
+th.l,td.l{text-align:left}
+td.rank{color:var(--muted);width:32px;padding-left:0}
+td.model{white-space:normal;min-width:170px}
+td.model>a,td.model>b{font-weight:600}
+td.where{white-space:normal;min-width:120px}
+.score{font-weight:650}
+.by{color:var(--muted);font-size:13px}
+.id{display:block;border:0;background:none;padding:1px 0;min-height:24px;text-align:left;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.id:hover{color:var(--text);text-decoration:underline}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin:1px 2px 1px 0}
+.tag.free{color:var(--good);border-color:currentColor}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+.empty{padding:20px 0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin:10px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.legend i.line{height:2px;width:18px;border-radius:0;vertical-align:middle}
+.plot{position:relative}
+svg{display:block;width:100%;height:440px;touch-action:pan-y}
+svg text{fill:var(--muted);font-size:12px}
+svg text.name{fill:var(--text);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;width:220px;box-shadow:0 6px 20px #0004}
+#tip b{display:block}
+#err{border:1px solid var(--bad);border-radius:8px;padding:10px 12px;color:var(--bad);overflow-wrap:anywhere}
+footer{padding-top:20px;padding-bottom:40px;font-size:13px;color:var(--muted)}
+footer details{border:0;margin:8px 0 0;padding:0}
+footer form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+footer input{font:inherit;font-size:16px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:260px}
+@media(min-width:1180px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.wide{grid-column:1/-1}}
+@media(max-width:640px){h1{font-size:24px}.picks{grid-template-columns:minmax(0,1fr)}.picks>div{padding:12px 16px}.picks>div+div{border-left:0;border-top:1px solid var(--line)}td.model{min-width:140px}svg{height:360px}button{min-height:40px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>AA Top 10 — Free (intelligence) vs All (value)</h1>
-  <div class="controls">
-    <span id="dataAgeHeader" class="badge">checking data…</span>
-    <input id="aaKey" type="password" placeholder="AA_API_KEY (stored locally)">
-    <button id="saveKey">Save key</button>
-    <button id="clearKey">Clear</button>
-    <button id="refreshBtn" class="primary">Refresh</button>
-    <span id="keyStatus" class="status"></span>
+  <div>
+    <h1>Best free and best-value AI models</h1>
+    <p class="sub">Ranked by the Artificial Analysis (AA) Intelligence Index.</p>
   </div>
+  <div class="fresh"><span id="age" role="status">Loading data…</span><button id="refreshBtn">Refresh</button></div>
 </header>
-<div id="err"></div>
-<div id="log">Ready. Local-first: reading synced JSON files (updated hourly via Action).</div>
 <main>
-  <div class="card" id="leftCard">
-    <h2>Free Models — by AA Intelligence (rated + unrated)</h2>
-    <div class="sub">Universe: OR free (<code>prompt==0 && completion==0</code>, tools shown as badge) + OpenCode free (picker status), merged by AA model. Models with no AA score (N/A) are listed after the ranked rows. <span id="leftMeta" class="small"></span></div>
-    <div class="small" style="margin-bottom:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="showUnrated" checked> include free models with no AA score (N/A)</label></div>
-    <div id="leftBody">Loading…</div>
-    <div id="leftFoot" class="small" style="margin-top:8px"></div>
-    <div class="small" style="margin-top:6px"><button id="unratedBtn" class="link-btn" style="display:none"></button></div>
-  </div>
-  <div class="card" id="rightCard">
-    <h2>All Models — Value & Frontier</h2>
-    <div class="sub">Derived cost/task = blended × 10K/1M (matches AA scatter). <span id="rightMeta" class="small"></span></div>
-    <div class="right-controls">
-      <label>Min intel <input id="intelThresh" type="range" min="0" max="60" step="5" value="40"><span id="threshVal">40</span></label>
-      <div class="toggle" id="modeToggle">
-        <button data-mode="value" class="active">Value</button>
-        <button data-mode="frontier">Frontier</button>
+  <div id="err" class="wide" role="alert" hidden></div>
+  <section class="picks wide" id="picks" aria-label="Top picks">
+    <div><div class="k">Smartest free model</div><div class="v">…</div><div class="d">&nbsp;</div></div>
+    <div><div class="k">Best value</div><div class="v">…</div><div class="d">&nbsp;</div></div>
+    <div><div class="k">Smartest overall</div><div class="v">…</div><div class="d">&nbsp;</div></div>
+  </section>
+  <section class="card">
+    <h2>Free models</h2>
+    <p class="sub">Free on OpenRouter or in OpenCode. Click an ID to copy it.</p>
+    <div id="leftBody" style="margin-top:14px"><p class="empty">Loading…</p></div>
+    <details id="unrated" hidden><summary id="unratedSum"></summary><div id="unratedBody" style="margin-top:8px"></div></details>
+  </section>
+  <section class="card">
+    <h2>Paid models</h2>
+    <p class="sub" id="modeHint"></p>
+    <div class="controls">
+      <div class="seg" id="modeSeg" role="group" aria-label="Ranking">
+        <button data-v="value">Value</button><button data-v="frontier">Frontier</button>
       </div>
-      <span class="small" id="modeHint">Value: intel/price within threshold</span>
+      <div class="seg" id="basisSeg" role="group" aria-label="Cost basis">
+        <button data-v="task">Measured cost</button><button data-v="token">Token price</button>
+      </div>
+      <label>Min score <input id="intelThresh" type="range" min="0" max="65" step="5"><output id="threshVal" for="intelThresh"></output></label>
+      <label id="groupLabel"><input type="checkbox" id="group"> One row per model</label>
     </div>
-    <div id="rightBody">Loading…</div>
-  </div>
-  <div class="card scatter-wrap">
-    <h2>Scatter — Intelligence vs Cost per Task <span class="small">(log scale)</span></h2>
-    <div class="small" style="margin-bottom:6px">Gray = all AA. <span style="color:var(--accent)">● Free models</span> · <span style="color:var(--gold)">● Right Top 10</span> · 🆓 = free twin exists. Hover for details; click dot to view model on AA.</div>
-    <canvas id="scatter" width="1200" height="420"></canvas>
-    <div id="scatterTip" class="small" style="margin-top:6px;min-height:14px"></div>
-  </div>
+    <div id="rightBody"><p class="empty">Loading…</p></div>
+    <button id="moreBtn" hidden style="margin-top:10px"></button>
+    <p class="note" id="basisNote"></p>
+  </section>
+  <section class="card wide">
+    <h2>Intelligence vs cost</h2>
+    <p class="sub">Up and to the left is better. Cost is on a log scale. Click a dot to open the model on AA.</p>
+    <div class="legend">
+      <span><i style="background:var(--pick)"></i>Paid top 10</span>
+      <span><i style="background:var(--free)"></i>Has a free version (shown at its paid cost)</span>
+      <span><i style="background:var(--dot)"></i>Everything else</span>
+      <span><i class="line" style="background:var(--muted)"></i>Frontier: nothing cheaper scores higher</span>
+    </div>
+    <div class="plot"><svg id="scatter" role="img" aria-label="Scatter plot of intelligence score against cost. The paid models table lists the same data."></svg><div id="tip" hidden></div></div>
+  </section>
 </main>
-<div id="unratedOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="unratedTitle">
-  <div class="modal">
-    <header>
-      <h3 id="unratedTitle">Unrated free models</h3>
-      <button class="x" id="unratedClose">Close ✕</button>
-    </header>
-    <div class="modal-sub" id="unratedSub"></div>
-    <div class="modal-body" id="unratedBody"></div>
-  </div>
-</div>
+<footer>
+  <p id="log"></p>
+  <p>Data: <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a>, <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>, <a href="https://models.dev/" target="_blank" rel="noopener">models.dev</a>.</p>
+  <details><summary>AA API key (backup only)</summary>
+    <p style="margin-top:6px">Only used if the synced data file is missing. It stays in this browser and is sent only to Artificial Analysis.</p>
+    <form id="keyForm"><input id="aaKey" type="password" autocomplete="off" aria-label="AA API key" placeholder="AA API key"><button>Save</button><button type="button" id="clearKey">Clear</button><span id="keyStatus" role="status" style="align-self:center"></span></form>
+  </details>
+</footer>
 <script>
-const LS_KEY="AA_API_KEY";
-const LS_CACHE="aa_or_cache_v5";
+const LS_KEY="AA_API_KEY", LS_CACHE="aa_or_cache_v5", LS_PREFS="aa_top10_prefs";
 const CACHE_TTL_MS=6*60*60*1000;
-const TOKENS_PER_TASK=10000;
+const el=id=>document.getElementById(id);
+const log=msg=>{ el('log').textContent=msg; };
+const showErr=msg=>{ el('err').hidden=false; el('err').textContent=msg; };
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const getAAKey=()=>localStorage.getItem(LS_KEY)||"";
+let lastDataTime=null;
 
-let lastDataTime = null;
-
-const el = id=>document.getElementById(id);
-const log = msg=>{ el('log').textContent = msg; };
-const showErr = msg=>{ const e=el('err'); e.style.display='block'; e.textContent=msg; };
-const clearErr = ()=>{ el('err').style.display='none'; };
-
-function getAAKey(){ return localStorage.getItem(LS_KEY) || ""; }
-function setAAKey(v){ if(v) localStorage.setItem(LS_KEY,v); }
-function clearAAKey(){ localStorage.removeItem(LS_KEY); }
-
-el('aaKey').value = getAAKey();
-function updateKeyStatus(){
-  const has=!!getAAKey();
-  el('keyStatus').textContent = has ? "key stored ✓" : "no key";
-}
-updateKeyStatus();
-el('saveKey').onclick=()=>{ setAAKey(el('aaKey').value.trim()); updateKeyStatus(); log("Key saved to localStorage. Hit Refresh."); };
-el('clearKey').onclick=()=>{ clearAAKey(); el('aaKey').value=""; updateKeyStatus(); log("Key cleared."); };
-
-function fmtPrice(p){ if(p==null) return "—"; return "$"+Number(p).toFixed(2)+"/1M"; }
-function fmtCostPerTask(p){ if(p==null) return "—"; return "$"+(p*TOKENS_PER_TASK/1e6).toFixed(4); }
-function fmtIntel(v){ return v==null?"N/A":Number(v).toFixed(1); }
-function uptimeBadge(v){
-  if(v==null) return '<span class="badge">N/A</span>';
-  const n=Number(v);
-  let cls="bad"; if(n>=98) cls="ok"; else if(n>=90) cls="warn";
-  return `<span class="badge ${cls}">${n.toFixed(1)}%</span>`;
-}
-
-function getDataAgeBadge(){
-  if(!lastDataTime) return '<span class="badge">live API</span>';
-  const mins = Math.max(0, Math.round((Date.now() - lastDataTime.getTime()) / 60000));
-  if(mins < 60) return `<span class="badge ok">data: ${mins}m ago</span>`;
-  const hours = (mins / 60).toFixed(1);
-  const cls = mins > 180 ? "bad" : "warn";
-  return `<span class="badge ${cls}">data: ${hours}h ago</span>`;
-}
-
-function updateFreshnessHeader(){
-  el('dataAgeHeader').outerHTML = `<span id="dataAgeHeader">${getDataAgeBadge()}</span>`;
-}
-
+// ---------- Data loading and model matching ----------
 async function fetchJSON(url, opts={}){
   const r=await fetch(url, opts);
   if(!r.ok) throw new Error(url+" → "+r.status+" "+r.statusText);
@@ -178,12 +168,11 @@ function saveCache(data){ localStorage.setItem(LS_CACHE, JSON.stringify({ts:Date
 
 async function fetchLocalJSON(path){
   try{
-    const r=await fetch(path + (path.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:"no-store"});
+    const r=await fetch(path, {cache:"no-cache"}); // revalidates, so unchanged files aren't downloaded again
     if(!r.ok) return null;
     const modHeader = r.headers.get("Last-Modified");
     if(modHeader && !lastDataTime){
       lastDataTime = new Date(modHeader);
-      updateFreshnessHeader();
     }
     const j=await r.json();
     return j.data||j;
@@ -217,7 +206,7 @@ async function fetchOpencodeModels(){
 let pickerStatus = null;
 async function fetchPickerStatus(){
   try{
-    const r=await fetch("./opencode_status.json?t="+Date.now(), {cache:"no-store"});
+    const r=await fetch("./opencode_status.json", {cache:"no-cache"});
     if(!r.ok) return null;
     const j=await r.json();
     pickerStatus = j;
@@ -277,22 +266,16 @@ async function fetchAAAll(key){
   return raw.map(normalizeAAModel);
 }
 
+// Synced file first. The browser cache is only for live API results, so it can't hide a newer sync.
 async function fetchAA(force=false){
-  const cached=loadCache();
-  // Cached entries can predate the V2 schema (or be written by an older build), so normalize on read.
-  if(!force && cached && Array.isArray(cached.aa) && cached.aa.length) return cached.aa.map(normalizeAAModel);
   const local=await fetchLocalJSON("./aa_models.json");
-  if(local && Array.isArray(local) && local.length>100){
-    const data=local.map(normalizeAAModel);
-    const existing=loadCache()||{};
-    saveCache({aa:data, or: existing.or || null});
-    return data;
-  }
+  if(local && Array.isArray(local) && local.length>100) return local.map(normalizeAAModel);
+  const cached=loadCache();
+  if(!force && cached && Array.isArray(cached.aa) && cached.aa.length) return cached.aa.map(normalizeAAModel);
   const key=getAAKey();
-  if(!key) throw new Error("AA_API_KEY missing and no ./aa_models.json found — please run the GitHub Action or paste your key above.");
+  if(!key) throw new Error("aa_models.json is missing. Run the GitHub Action, or add an AA API key at the bottom of the page.");
   const data=await fetchAAAll(key);
-  const existing=loadCache()||{};
-  saveCache({aa:data, or: existing.or || null});
+  try{ saveCache({aa:data}); }catch{} // storage full: carry on without caching
   return data;
 }
 
@@ -394,437 +377,298 @@ function resolveAAMatch(rawId, aaBySlug){
   return {slug:s, model:null};
 }
 
-let currentLeft=[], currentRight=[], currentAA=[], currentFreeSet=new Set();
-let currentUnbench=[];
-let rightThresh=40, rightMode="value";
-let allAACandidates=[];
-let showUnrated=true, lastLeftArgs=null;
+// ---------- State ----------
+const prefs={mode:"value", basis:"task", min:40, group:true};
+try{ Object.assign(prefs, JSON.parse(localStorage.getItem(LS_PREFS)||"{}")); }catch{}
+const savePrefs=()=>{ try{ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); }catch{} };
+let paid=[], ranked=[], top10=[], frontier=[], freeGroups=[], freeNames=new Set(), showAll=false;
+const sorts={};   // table id -> {col, dir}; absent = ranking order
 
-function sortTable(tableId, colIdx, dir){
-  const tbody=document.querySelector(`#${tableId} tbody`);
-  if(!tbody) return;
-  const rows=[...tbody.querySelectorAll("tr")];
-  rows.sort((a,b)=>{
-    const av=a.children[colIdx]?.dataset.sort || a.children[colIdx]?.textContent || "";
-    const bv=b.children[colIdx]?.dataset.sort || b.children[colIdx]?.textContent || "";
-    const an=parseFloat(av), bn=parseFloat(bv);
-    const bothNum=!isNaN(an) && !isNaN(bn) && av!=="N/A" && bv!=="N/A";
-    let cmp = bothNum ? an-bn : String(av).localeCompare(String(bv));
-    return dir==="asc"?cmp:-cmp;
-  });
-  rows.forEach(r=>tbody.appendChild(r));
-  rows.forEach((r,i)=>{ const c=r.children[0]; if(c && !c.dataset.unranked) c.textContent=i+1; });
+// ---------- Formatting ----------
+const usd=v=>v==null?"—":"$"+(v>=100?v.toFixed(0):v>=0.1?v.toFixed(2):Number(v.toPrecision(2)));
+const fmtCtx=n=>!n?"—":n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":Math.round(n/1000)+"K";
+const fmtNum=(v,d=0)=>v==null?"—":Number(v).toFixed(d);
+const fmtValue=v=>v>=100?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2);
+const aaUrl=slug=>"https://artificialanalysis.ai/models/"+encodeURIComponent(slug);
+const aaLink=(slug,text)=>`<a href="${esc(aaUrl(slug))}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const cleanName=n=>String(n).replace(/, Default Fallback\)/,")");
+const baseName=n=>String(n).replace(/\s*\([^)]*\)$/,"");
+const cost=m=>prefs.basis==="task"?m.task:m.price;
+const costUnit=()=>prefs.basis==="task"?"per task":"per 1M tokens";
+function uptimeHtml(v){
+  if(v==null) return "—";
+  const n=Number(v);
+  return `<span class="${n>=98?"good":n>=90?"warn":"bad"}">${n.toFixed(1)}%</span>`;
 }
 
-function makeSortable(tableId){
-  const ths=document.querySelectorAll(`#${tableId} th`);
-  ths.forEach((th,idx)=>{
-    let dir="desc";
-    th.onclick=()=>{
-      ths.forEach(t=>t.classList.remove('sorted-asc','sorted-desc'));
-      dir = dir==="desc"?"asc":"desc";
-      th.classList.add(dir==="asc"?'sorted-asc':'sorted-desc');
-      sortTable(tableId, idx, dir);
-    };
-  });
-}
-
-function computeFrontier(candidates){
-  const sorted=[...candidates].sort((a,b)=> a.price - b.price || b.intel - a.intel);
-  const frontier=[];
-  let maxIntel=-Infinity;
-  for(const c of sorted){
-    if(c.intel > maxIntel){
-      frontier.push(c);
-      maxIntel=c.intel;
-    }
-  }
-  return frontier.sort((a,b)=> b.intel - a.intel);
-}
-
-function renderLeft(orFree, opModels, aaBySlug, uptimeMap){
-  lastLeftArgs={orFree, opModels, aaBySlug, uptimeMap};
-  const ctxMap={
-    "muse-spark-1.3-contributor-free":1048576,
-    "muse-spark-1.2-contributor-free":1048576,
-    "mimo-v2.5-free":262144,
-    "nemotron-3-ultra-free":1000000,
-    "nemotron-3.5-lightning-free":1000000,
-    "ling-3.0-flash-fin-free":262144,
-    "big-pickle":200000
-  };
-  const evalOf = aa=>({
-    intel: aa?.evaluations?.artificial_analysis_intelligence_index ?? null,
-    code: aa?.evaluations?.artificial_analysis_coding_index ?? null
-  });
-
-  // One row per (provider, id). Tools flag is a badge, not a filter.
-  const rows = orFree.map(m=>{
-    const match = findAAMatch(m.id, aaBySlug);
-    const supp = m.supported_parameters||[];
-    return {id:m.id, src:"or", ctx:m.context_length||0, provider:m.id.split("/")[0], aaSlug:match.slug,
-      ...evalOf(match.model), uptime:uptimeMap[m.id]||null,
-      noTools: !supp.includes("tools"),
-      name: m.name||m.id, supported: supp};
-  });
-
-  // OpenCode free: picker status (cost==0 upstream) is truth; name filter is fallback for ids it doesn't know.
-  // Deprecated ids are hidden (Action prunes them too; this covers stale caches / live fallback).
-  (opModels||[]).forEach(om=>{
-    const oid = om.id || om.slug;
-    if(!oid) return;
-    const st = pickerInfo(oid);
-    if(!st && !isOpencodeFreeName(oid)) return;
-    if(st && st.active===false) return;
-    const match = findAAMatch(oid, aaBySlug);
-    const ctx = om.context_length || om.context_window || (st && st.context) || ctxMap[oid] || 0;
-    rows.push({id:oid, src:"opencode", ctx, provider:"opencode", aaSlug:match.slug, ...evalOf(match.model),
-      uptime:null, picker: st ? "picker" : "unknown", pickerDetail: st||null,
-      name: om.name||oid, limit: om.limit||null, raw: om});
-  });
-
-  // Merge by AA slug so a model free on several providers is one row listing all of them.
-  // Listings with no AA score are grouped the same way and appended after the ranked rows.
-  const groups=new Map(), unratedListings=[];
-  for(const r of rows){
-    if(r.intel==null){ unratedListings.push(r); continue; }
-    const g=groups.get(r.aaSlug);
-    if(g) g.rows.push(r); else groups.set(r.aaSlug,{aaSlug:r.aaSlug, intel:r.intel, code:r.code, rows:[r]});
-  }
-  const rated=[...groups.values()].sort((a,b)=>b.intel-a.intel);
-
-  const unGroups=new Map();
-  for(const r of unratedListings){
-    const k = r.aaSlug || ("id:"+r.id);
-    const g=unGroups.get(k);
-    if(g) g.rows.push(r); else unGroups.set(k,{aaSlug:r.aaSlug, intel:null, code:null, rows:[r]});
-  }
-  const unrated=[...unGroups.values()].sort((a,b)=>String(a.rows[0].id).localeCompare(String(b.rows[0].id)));
-
-  const merged = showUnrated ? rated.concat(unrated) : rated;
-  currentLeft = merged;
-  currentFreeSet = new Set(rows.map(r=>r.aaSlug).filter(Boolean));
-
-  let html='<table id="leftTable"><thead><tr><th>#</th><th>Model</th><th>AA Intel</th><th>Coding</th><th>Ctx</th><th>Uptime 1d</th><th>Free on</th></tr></thead><tbody>';
-  merged.forEach((g,i)=>{
-    const unranked = g.intel==null;
-    const ctx = Math.max(...g.rows.map(r=>r.ctx||0));
-    const ctxK = ctx ? Math.round(ctx/1024)+"K" : "—";
-    const up = (g.rows.find(r=>r.uptime)||{}).uptime?.u1d ?? null;
-    const ids = g.rows.map(r=>r.id).join(" · ");
-    const aaName = g.aaSlug || g.rows[0].id;
-    const aaCell = g.aaSlug
-      ? `<a href="https://artificialanalysis.ai/models/${escHtml(g.aaSlug)}" target="_blank">${escHtml(g.aaSlug)}</a>`
-      : escHtml(aaName);
-    const unratedPill = unranked ? ` <span class="pill" title="Artificial Analysis has no intelligence score for this model yet">no AA score</span>` : "";
-    const prov = g.rows.map(r=>{
-      if(r.src==="opencode"){
-        const b = r.picker==="picker" ? ` <span class="pill free" title="In /models picker (keyless IP-limited, higher quota with Zen login)">✅ picker</span>` : "";
-        return `<span class="pill">OpenCode</span>${b}`;
-      }
-      const nt = r.noTools ? ` <span class="pill" title="OpenRouter does not list tool support for this model">no tools</span>` : "";
-      return `<span class="pill">OpenRouter</span>${nt}`;
-    }).join(" ");
-    html+=`<tr${unranked?' class="unranked"':''}><td class="rank"${unranked?' data-unranked="1"':''}>${unranked?"—":i+1}</td><td class="mono">${aaCell}${unratedPill}<div class="small">${ids}</div></td><td data-sort="${unranked?-1:g.intel}">${fmtIntel(g.intel)}</td><td data-sort="${g.code??-1}">${g.code!=null?Number(g.code).toFixed(1):"N/A"}</td><td data-sort="${ctx}">${ctxK}</td><td data-sort="${up??-1}">${uptimeBadge(up)}</td><td>${prov}</td></tr>`;
-  });
-  html+='</tbody></table>';
-  el('leftBody').innerHTML=html;
-  makeSortable('leftTable');
-
-  currentUnbench = [...unratedListings].sort((a,b)=> String(a.id).localeCompare(String(b.id)));
-
-  const nUn = currentUnbench.length;
-  const btn = el('unratedBtn');
-  if(nUn){
-    if(showUnrated){
-      el('leftFoot').innerHTML = `${nUn} free listing${nUn===1?"":"s"} (${unrated.length} model${unrated.length===1?"":"s"}) ha${nUn===1?"s":"ve"} no AA score (N/A) — listed after the ranked rows.`;
-      btn.textContent = `Details for the ${nUn} unrated free listing${nUn===1?"":"s"}`;
-    } else {
-      const preview = currentUnbench.slice(0,4).map(r=>`<code>${escHtml(r.id)}</code>`).join(" · ");
-      const more = nUn>4 ? ` +${nUn-4} more` : "";
-      el('leftFoot').innerHTML = `Hidden — ${nUn} unrated free listing${nUn===1?"":"s"}: ${preview}${more}`;
-      btn.textContent = `Show details for all ${nUn} unrated free models`;
-    }
-    btn.style.display = "";
-    btn.onclick = openUnratedModal;
-  } else {
-    el('leftFoot').innerHTML = "";
-    btn.style.display = "none";
-  }
-  const stAge = (pickerStatus && pickerStatus.updated_utc) ? ` · picker status ${pickerStatus.updated_utc}` : "";
-  el('leftMeta').innerHTML = `— ${getDataAgeBadge()} · ${rated.length} scored${showUnrated&&unrated.length?` + ${unrated.length} unrated`:""} free models (${rows.length} listings)${stAge}`;
-}
-
-function escHtml(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-function openUnratedModal(){
-  const overlay = el('unratedOverlay');
-  const n = currentUnbench.length;
-  el('unratedSub').textContent = n ? `${n} free listing${n===1?"":"s"} with no AA intelligence score — same universe as the left table (OR priced 0/0 + OpenCode picker free).` : "No unrated free models right now.";
-  if(!n){ el('unratedBody').innerHTML = '<div class="small">Nothing to show.</div>'; }
-  else {
-    let html = '<table><thead><tr><th>#</th><th>Model</th><th>Source</th><th>Ctx</th><th>Tools / picker</th><th>Uptime 1d</th><th>AA guess</th></tr></thead><tbody>';
-    currentUnbench.forEach((r,i)=>{
-      const ctxK = r.ctx ? Math.round(r.ctx/1024)+"K" : "—";
-      const ctxTitle = r.ctx ? `${r.ctx.toLocaleString()} tokens` : "unknown context";
-      let srcBadge, toolInfo;
-      if(r.src==="opencode"){
-        srcBadge = '<span class="pill">OpenCode</span>';
-        if(r.pickerDetail){
-          const d = r.pickerDetail;
-          const parts = [];
-          if(d.status) parts.push(`status: ${escHtml(d.status)}`);
-          parts.push(`active: ${d.active===false?"no":"yes"}`);
-          if(d.context) parts.push(`ctx ${(d.context/1024).toFixed(0)}K`);
-          toolInfo = `<span class="pill free" title="${escHtml(parts.join(" · "))}">✅ picker</span>`;
-        } else {
-          toolInfo = '<span class="pill" title="Matched by -free name only; not seen in picker status file">unknown</span>';
-        }
-      } else {
-        srcBadge = '<span class="pill">OpenRouter</span>';
-        toolInfo = r.noTools
-          ? '<span class="pill" title="OpenRouter does not list tool support">no tools</span>'
-          : '<span class="pill free" title="OpenRouter lists tool support">tools ✓</span>';
-      }
-      const up = r.uptime?.u1d ?? null;
-      const aaCell = r.aaSlug ? `<a href="https://artificialanalysis.ai/models/${escHtml(r.aaSlug)}" target="_blank" class="mono">${escHtml(r.aaSlug)}</a>` : "—";
-      const nameSub = (r.name && r.name!==r.id) ? `<div class="small">${escHtml(r.name)}</div>` : "";
-      const suppTitle = r.supported ? escHtml(r.supported.join(", ")||"none listed") : "";
-      html += `<tr><td class="rank">${i+1}</td>`
-        + `<td class="mono" title="${suppTitle}"><code>${escHtml(r.id)}</code>${nameSub}</td>`
-        + `<td>${srcBadge}<div class="small">${escHtml(r.provider||"")}</div></td>`
-        + `<td data-sort="${r.ctx||0}" title="${escHtml(ctxTitle)}">${ctxK}</td>`
-        + `<td>${toolInfo}</td>`
-        + `<td data-sort="${up??-1}">${uptimeBadge(up)}</td>`
-        + `<td class="mono small">${aaCell}</td></tr>`;
+// ---------- Sortable table. cols: {h, title, l, get, html, cls} ----------
+function drawTable(host, id, cols, rows){
+  const s=sorts[id];
+  let list=rows;
+  const col=s && cols.find(c=>c.h===s.col);
+  if(col){
+    list=[...rows].sort((a,b)=>{
+      const x=col.get(a), y=col.get(b);
+      if(x==null||y==null) return (x==null)-(y==null);  // blanks always last
+      return s.dir*(typeof x==="number"?x-y:String(x).localeCompare(String(y)));
     });
-    html += '</tbody></table><div class="small" style="margin-top:6px">Tip: “AA guess” is the auto-mapped Artificial Analysis slug (no score yet). Click to check if AA has since added it.</div>';
-    el('unratedBody').innerHTML = html;
   }
-  overlay.classList.add('open');
-}
-
-function closeUnratedModal(){ el('unratedOverlay').classList.remove('open'); }
-
-function renderRight(aaList){
-  const candidates = aaList
-    .map(m=>{
-      const ev=m.evaluations||{};
-      const intel=ev.artificial_analysis_intelligence_index;
-      const price=m.pricing?.price_1m_blended_3_to_1 ?? m.pricing?.price_1m_blended;
-      const p = price!=null ? Number(price) : null;
-      return {slug:m.slug, name:m.name||m.slug, provider:m.provider||m.slug.split("-")[0], intel, price:p, ctx:m.context_length||m.context_window||0};
-    })
-    .filter(x=> x.intel!=null && x.price!=null && x.price>0)
-    .map(x=> ({...x, value: x.intel / x.price, costPerTask: x.price * TOKENS_PER_TASK / 1e6 }));
-  allAACandidates=candidates;
-  currentAA=candidates;
-  applyRightFilters();
-}
-
-function applyRightFilters(){
-  const thresh=rightThresh;
-  const filtered=allAACandidates.filter(x=> x.intel >= thresh);
-  let display=[];
-  let hint="";
-  if(rightMode==="value"){
-    filtered.sort((a,b)=> b.value - a.value);
-    display=filtered.slice(0,10);
-    hint=`Value: intel/price (≥${thresh} intel) — ${filtered.length} models`;
-  } else {
-    const frontier=computeFrontier(filtered);
-    display=frontier.slice(0,10);
-    hint=`Frontier: Pareto optimal (≥${thresh} intel) — ${frontier.length} frontier models`;
-  }
-  currentRight=display;
-
-  const isValue = rightMode==="value";
-  let html=`<table id="rightTable"><thead><tr><th>#</th><th>Model</th><th>AA Intel</th><th>Price/1M</th><th>Cost/task*</th><th>${isValue?"Value":"Price"}</th><th>Ctx</th><th></th></tr></thead><tbody>`;
-  display.forEach((r,i)=>{
-    const isFreeTwin = currentFreeSet.has(r.slug);
-    const twinIcon = isFreeTwin ? `<span class="pill free" title="Free version available">🆓 free twin</span>` : "";
-    const ctxK = r.ctx ? Math.round(r.ctx/1024)+"K" : "—";
-    const sortVal = isValue ? r.value : r.price;
-    const showVal = isValue ? r.value.toFixed(1) : fmtPrice(r.price);
-    const link = `<a href="https://artificialanalysis.ai/models/${r.slug}" target="_blank">${r.slug}</a>`;
-    html+=`<tr><td class="rank">${i+1}</td><td class="mono">${link}<div class="small">${r.provider}</div></td><td data-sort="${r.intel}">${fmtIntel(r.intel)}</td><td data-sort="${r.price}">${fmtPrice(r.price)}</td><td data-sort="${r.costPerTask}">${fmtCostPerTask(r.price)}</td><td data-sort="${sortVal}">${showVal}</td><td data-sort="${r.ctx}">${ctxK}</td><td>${twinIcon}</td></tr>`;
+  host.innerHTML=`<div class="scroll"><table id="${id}"><thead><tr>`+cols.map(c=>
+    `<th scope="col" class="${c.l?"l":""}"${col===c?` aria-sort="${s.dir>0?"ascending":"descending"}"`:""}><button data-c="${esc(c.h)}"${c.title?` title="${esc(c.title)}"`:""}>${esc(c.h)}</button></th>`).join("")
+    +"</tr></thead><tbody>"+list.map(r=>"<tr>"+cols.map(c=>`<td class="${c.l?"l ":""}${c.cls||""}">${c.html(r)}</td>`).join("")+"</tr>").join("")+"</tbody></table></div>";
+  host.querySelectorAll("th button").forEach(b=>b.onclick=()=>{
+    const c=cols.find(x=>x.h===b.dataset.c);
+    const first=c.l||c.h==="#"||c.low?1:-1;             // best first on the first click
+    sorts[id]=s&&s.col===c.h?{col:c.h,dir:-s.dir}:{col:c.h,dir:first};
+    drawTable(host,id,cols,rows);
+    [...host.querySelectorAll("th button")].find(x=>x.dataset.c===c.h)?.focus();
   });
-  html+='</tbody></table>';
-  html+=`<div class="small" style="margin-top:6px">* derived at ${TOKENS_PER_TASK.toLocaleString()} tok/task (blended 3:1). Click headers to sort.</div>`;
-  el('rightBody').innerHTML=html;
-  makeSortable('rightTable');
-  el('rightMeta').textContent = `— ${hint}`;
-  el('modeHint').textContent = hint;
+}
+
+// ---------- Free models ----------
+function buildFree(orFree, opModels, aaBySlug){
+  const rows=orFree.map(m=>{
+    const match=findAAMatch(m.id, aaBySlug), supp=m.supported_parameters||[];
+    const out=m.architecture?.output_modalities||[];
+    return {id:m.id, src:"OpenRouter", ctx:m.context_length||0, slug:match.slug, aa:match.model, name:m.name||m.id,
+      tags:[!supp.includes("tools")&&"no tools", out.includes("audio")&&"audio output", m.id.startsWith("~")&&"alias"].filter(Boolean)};
+  });
+  // OpenCode free: picker status is truth; the name test covers ids it doesn't know. Inactive ids are hidden.
+  for(const om of opModels||[]){
+    const oid=om.id||om.slug;
+    if(!oid) continue;
+    const st=pickerInfo(oid);
+    if(st ? st.active===false : !isOpencodeFreeName(oid)) continue;
+    const match=findAAMatch(oid, aaBySlug);
+    rows.push({id:oid, src:"OpenCode", ctx:om.limit?.context||om.context_length||st?.context||0, slug:match.slug, aa:match.model,
+      name:om.name||oid, tags:st?[]:["not confirmed in picker"]});
+  }
+  // One row per model, listing everywhere it is free.
+  const groups=new Map();
+  for(const r of rows){
+    const k=r.slug||r.id;
+    if(!groups.has(k)) groups.set(k,{slug:r.slug, aa:r.aa, rows:[]});
+    groups.get(k).rows.push(r);
+  }
+  return [...groups.values()].map(g=>({...g,
+    intel:g.aa?.evaluations?.artificial_analysis_intelligence_index??null,
+    code:g.aa?.evaluations?.artificial_analysis_coding_index??null,
+    name:g.aa?baseName(g.aa.name||g.slug):g.rows[0].name.replace(/\s*\(free\)$/i,""),
+    ctx:Math.max(...g.rows.map(r=>r.ctx))||null, uptime:null
+  }));
+}
+
+function renderFree(){
+  const rated=freeGroups.filter(g=>g.intel!=null).sort((a,b)=>b.intel-a.intel);
+  const unrated=freeGroups.filter(g=>g.intel==null).sort((a,b)=>a.name.localeCompare(b.name));
+  rated.forEach((g,i)=>g.rank=i+1);
+  const model={h:"Model",l:1,cls:"model",get:g=>g.name,html:g=>(g.aa?aaLink(g.slug,g.name):`<b>${esc(g.name)}</b>`)
+    +g.rows.map(r=>`<button class="id" data-copy="${esc(r.id)}" title="Copy ID">${esc(r.id)}</button>`).join("")};
+  const rest=[
+    {h:"Context",title:"Context window in tokens",get:g=>g.ctx,html:g=>fmtCtx(g.ctx)},
+    {h:"Uptime",title:"OpenRouter uptime over the last day. OpenCode doesn't publish one.",get:g=>g.uptime,html:g=>uptimeHtml(g.uptime)},
+    {h:"Free on",l:1,cls:"where",get:g=>g.rows[0].src,html:g=>g.rows.map(r=>[r.src,...r.tags].map(t=>`<span class="tag">${esc(t)}</span>`).join("")).join("")}
+  ];
+  const cols=[{h:"#",l:1,cls:"rank",get:g=>g.rank,html:g=>g.rank}, model,
+    {h:"Score",title:"AA Intelligence Index",cls:"score",get:g=>g.intel,html:g=>fmtNum(g.intel)}];
+  if(rated.some(g=>g.code!=null)) cols.push({h:"Coding",title:"AA Coding Index",get:g=>g.code,html:g=>fmtNum(g.code)});
+  if(rated.length) drawTable(el('leftBody'),"leftTable",[...cols,...rest],rated);
+  else el('leftBody').innerHTML='<p class="empty">No free model has an AA score right now.</p>';
+  el('unrated').hidden=!unrated.length;
+  el('unratedSum').textContent=`${unrated.length} more free model${unrated.length===1?"":"s"} without an AA score`;
+  drawTable(el('unratedBody'),"unratedTable",[model,...rest],unrated);
+}
+
+// ---------- Paid models ----------
+const EFFORT=/-(non-reasoning|reasoning|persistent|minimal|xhigh|high|medium|low|max)$/;
+function buildPaid(aaList, orModels){
+  const orCtx=new Map();   // AA doesn't list context windows here, so borrow OpenRouter's
+  for(const m of orModels){
+    const k=m.id.split("/").pop().split(":")[0].toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    if(m.context_length && !orCtx.has(k)) orCtx.set(k,m.context_length);
+  }
+  return aaList.map(m=>{
+    const p=m.pricing?.price_1m_blended_3_to_1, t=m.artificial_analysis_intelligence_index_cost?.cost_per_task?.total_cost;
+    const name=cleanName(m.name||m.slug);
+    return {slug:m.slug, name, base:baseName(name), provider:m.provider, intel:m.evaluations?.artificial_analysis_intelligence_index??null,
+      price:p>0?Number(p):null, task:t>0?Number(t):null, speed:m.performance_v3?.mean_output_tokens_per_second??m.performance?.median_output_tokens_per_second??null,
+      ctx:m.context_length||orCtx.get(m.slug)||orCtx.get(m.slug.replace(EFFORT,""))||null};
+  }).filter(m=>m.intel!=null);
+}
+function computeFrontier(list){
+  let max=-Infinity;
+  return [...list].sort((a,b)=>cost(a)-cost(b)||b.intel-a.intel).filter(m=>m.intel>max&&((max=m.intel),true)).reverse();
+}
+const uniqueBase=list=>{ const seen=new Set(); return list.filter(m=>!seen.has(m.base)&&seen.add(m.base)); };
+
+function renderPaid(){
+  const usable=paid.filter(m=>cost(m)!=null), pool=usable.filter(m=>m.intel>=prefs.min);
+  const isValue=prefs.mode==="value", task=prefs.basis==="task";
+  frontier=computeFrontier(usable);
+  const byValue=[...pool].sort((a,b)=>b.intel/cost(b)-a.intel/cost(a));
+  ranked=isValue?(prefs.group?uniqueBase(byValue):byValue):computeFrontier(pool);
+  ranked.forEach((m,i)=>m.rank=i+1);
+  top10=ranked.slice(0,10);
+
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===prefs.mode));
+  document.querySelectorAll("#basisSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===prefs.basis));
+  el('intelThresh').value=prefs.min; el('threshVal').textContent=prefs.min;
+  el('group').checked=prefs.group; el('groupLabel').hidden=!isValue;
+  el('modeHint').textContent=isValue
+    ?`Most intelligence per dollar, among models scoring ${prefs.min} or more.`
+    :`Models no cheaper option matches or beats, scoring ${prefs.min} or more.`;
+  el('basisNote').textContent=task
+    ?"Measured cost is what AA paid per task to run its index, so models that use more tokens cost more. Names in brackets are reasoning settings."
+    :"Token price blends 3 parts input to 1 part output. It ignores how many tokens a model uses. Names in brackets are reasoning settings.";
+
+  const cols=[
+    {h:"#",l:1,cls:"rank",get:m=>m.rank,html:m=>m.rank},
+    {h:"Model",l:1,cls:"model",get:m=>m.name,html:m=>aaLink(m.slug,m.name)+`<div class="by">${esc(m.provider)}${freeNames.has(m.base)?' <span class="tag free">free version</span>':""}</div>`},
+    {h:"Score",title:"AA Intelligence Index",cls:"score",get:m=>m.intel,html:m=>fmtNum(m.intel)},
+    {h:"Cost/task",low:1,title:"Average cost AA measured per index task",get:m=>m.task,html:m=>usd(m.task)},
+    {h:"Price/1M",low:1,title:"Blended token price, 3:1 input to output",get:m=>m.price,html:m=>usd(m.price)},
+    {h:"Points/$",title:"Score divided by "+(task?"cost per task":"price per 1M tokens"),get:m=>cost(m)?m.intel/cost(m):null,html:m=>fmtValue(m.intel/cost(m))},
+    {h:"Speed",title:"Output tokens per second",get:m=>m.speed,html:m=>m.speed==null?"—":fmtNum(m.speed)+" t/s"},
+    {h:"Context",title:"Context window in tokens, from OpenRouter",get:m=>m.ctx,html:m=>fmtCtx(m.ctx)}
+  ];
+  if(ranked.length) drawTable(el('rightBody'),"rightTable",cols,showAll?ranked:top10);
+  else el('rightBody').innerHTML='<p class="empty">No model scores that high. Lower the minimum score.</p>';
+  el('moreBtn').hidden=ranked.length<=10;
+  el('moreBtn').textContent=showAll?"Show top 10 only":`Show all ${ranked.length}`;
+  renderPicks(byValue[0], usable);
   drawScatter();
 }
 
+function renderPicks(best, usable){
+  const free=freeGroups.filter(g=>g.intel!=null).sort((a,b)=>b.intel-a.intel)[0];
+  const smart=[...paid].sort((a,b)=>b.intel-a.intel||(cost(a)??Infinity)-(cost(b)??Infinity))[0];
+  const pick=(k,m,d)=>`<div><div class="k">${esc(k)}</div><div class="v">${m?aaLink(m.slug,m.name):"None"}</div><div class="d">${esc(m?d(m):"No match right now")}</div></div>`;
+  const line=m=>`Scores ${fmtNum(m.intel)}, ${cost(m)==null?"cost unknown":usd(cost(m))+" "+costUnit()}`;
+  el('picks').innerHTML=pick("Smartest free model",free,g=>`Scores ${fmtNum(g.intel)}, free on ${[...new Set(g.rows.map(r=>r.src))].join(" and ")}`)
+    +pick(`Best value scoring ${prefs.min}+`,best,line)+pick("Smartest overall",smart,line);
+}
+
+// ---------- Scatter ----------
+let plotted=[];
 function drawScatter(){
-  const canvas=el('scatter');
-  const ctx=canvas.getContext('2d');
-  const dpr=window.devicePixelRatio||1;
-  const rect=canvas.getBoundingClientRect();
-  canvas.width=rect.width*dpr;
-  canvas.height=420*dpr;
-  ctx.scale(dpr,dpr);
-  const W=rect.width, H=420;
-  ctx.clearRect(0,0,W,H);
-  if(!currentAA.length){ ctx.fillStyle="#9aa0b0"; ctx.fillText("No data loaded yet.", 12, 20); return; }
-  const pts = currentAA.filter(p=> p.price>0 && p.intel!=null);
-  if(!pts.length) return;
-  const xs = pts.map(p=> p.costPerTask);
-  const ys = pts.map(p=> p.intel);
-  const xMin=Math.min(...xs), xMax=Math.max(...xs);
-  const yMin=Math.min(...ys)-2, yMax=Math.max(...ys)+2;
-  const logMin=Math.log10(Math.max(xMin, 1e-4));
-  const logMax=Math.log10(xMax);
-  const pad={l:52,r:16,t:16,b:28};
-  function xToPx(cost){ const lv=Math.log10(Math.max(cost,1e-4)); return pad.l + (lv-logMin)/(logMax-logMin)*(W-pad.l-pad.r); }
-  function yToPx(intel){ return H-pad.b - (intel - yMin)/(yMax - yMin)*(H-pad.t-pad.b); }
-
-  // Grid lines
-  ctx.strokeStyle="#1e222b"; ctx.lineWidth=1;
-  for(let i=0;i<=4;i++){
-    const y=pad.t + i*(H-pad.t-pad.b)/4;
-    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+  const svg=el('scatter'), W=svg.clientWidth, H=svg.clientHeight;
+  el('tip').hidden=true; plotted=[];
+  const pts=paid.filter(m=>cost(m)!=null);
+  if(!pts.length||!W){ svg.innerHTML=""; return; }
+  const P={l:34,r:18,t:14,b:44}, cs=pts.map(cost);
+  let lo=Math.log10(Math.min(...cs))-.08, hi=Math.log10(Math.max(...cs))+.08;
+  const yMax=Math.ceil((Math.max(...pts.map(m=>m.intel))+2)/10)*10;
+  const X=c=>P.l+(Math.log10(c)-lo)/(hi-lo)*(W-P.l-P.r), Y=v=>H-P.b-v/yMax*(H-P.t-P.b);
+  let out="";
+  for(let v=0;v<=yMax;v+=10) out+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const steps=W>600?[1,2,5]:[1];
+  for(let e=Math.floor(lo);e<=Math.ceil(hi);e++) for(const k of steps){
+    const c=k*10**e, x=X(c);
+    if(x>=P.l&&x<=W-P.r) out+=`<line x1="${x}" x2="${x}" y1="${H-P.b}" y2="${H-P.b+5}" stroke="var(--muted)"/><text x="${x}" y="${H-P.b+19}" text-anchor="middle">${usd(c)}</text>`;
   }
-  // Major log ticks
-  const tickValues = [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0].filter(v => v >= xMin*0.5 && v <= xMax*2);
-  ctx.fillStyle="#9aa0b0"; ctx.font="10px ui-monospace, monospace";
-  for(const tv of tickValues){
-    const x = xToPx(tv);
-    if(x >= pad.l && x <= W-pad.r){
-      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H-pad.b); ctx.stroke();
-      ctx.fillText(`$${tv >= 0.01 ? tv.toFixed(2) : tv.toFixed(4)}`, x - 15, H - 10);
+  out+=`<text x="${(P.l+W-P.r)/2}" y="${H-5}" text-anchor="middle">${prefs.basis==="task"?"Measured cost per task":"Price per 1M tokens"}</text>`;
+  if(prefs.min>0) out+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(prefs.min)}" y2="${Y(prefs.min)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${W-P.r}" y="${Y(prefs.min)+15}" text-anchor="end">Min score ${prefs.min}</text>`;
+  const f=[...frontier].reverse();
+  if(f.length) out+=`<path fill="none" stroke="var(--muted)" stroke-width="1.5" d="M${X(cost(f[0]))} ${Y(f[0].intel)}${f.slice(1).map(m=>`H${X(cost(m))}V${Y(m.intel)}`).join("")}"/>`;
+  const top=new Set(top10), kind=m=>top.has(m)?2:freeNames.has(m.base)?1:0;
+  plotted=pts.map(m=>({m,x:X(cost(m)),y:Y(m.intel),k:kind(m)})).sort((a,b)=>a.k-b.k);
+  for(const p of plotted){
+    const dim=p.m.intel<prefs.min&&!p.k;
+    out+=`<circle cx="${p.x}" cy="${p.y}" r="${p.k?6:4}" fill="var(--${["dot","free","pick"][p.k]})" stroke="${p.k===2&&freeNames.has(p.m.base)?"var(--free)":"var(--card)"}" stroke-width="2"${dim?' opacity=".5"':""}/>`;
+  }
+  // Label the top 10 where there is room; hover covers the rest.
+  const boxes=plotted.filter(p=>p.k).map(p=>[p.x-6,p.y-6,p.x+6,p.y+6,p]);
+  const hit=(b,self)=>boxes.some(o=>o[4]!==self&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  for(const m of top10){
+    const p=plotted.find(q=>q.m===m), w=m.name.length*6.6;
+    for(const [dx,dy,a] of [[10,4,"start"],[-10,4,"end"],[0,-11,"middle"],[0,20,"middle"]]){
+      const x=p.x+dx, y=p.y+dy, x0=a==="start"?x:a==="end"?x-w:x-w/2, b=[x0,y-11,x0+w,y+3];
+      if(b[0]<P.l||b[2]>W||b[1]<0||hit(b,p)) continue;
+      boxes.push(b); out+=`<text class="name" x="${x}" y="${y}" text-anchor="${a}">${esc(m.name)}</text>`; break;
     }
   }
-
-  ctx.fillStyle="#9aa0b0"; ctx.font="11px system-ui";
-  ctx.fillText(`intel ${yMax.toFixed(0)}`, 4, pad.t+10);
-  ctx.fillText(`intel ${yMin.toFixed(0)}`, 4, H-pad.b-4);
-
-  // Background dots
-  for(const p of pts){
-    const x=xToPx(p.costPerTask), y=yToPx(p.intel);
-    const isDim = p.intel < rightThresh;
-    ctx.fillStyle= isDim ? "#16191f" : "#323846";
-    ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill();
-  }
-
-  // Free models highlights (Blue)
-  const leftSlugs=new Set(currentLeft.map(r=>r.aaSlug).filter(Boolean));
-  for(const p of pts){
-    if(leftSlugs.has(p.slug)){
-      const x=xToPx(p.costPerTask), y=yToPx(p.intel);
-      ctx.fillStyle="#6aa9ff";
-      ctx.beginPath(); ctx.arc(x,y,4.5,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle="#0f1115"; ctx.lineWidth=1; ctx.stroke();
-    }
-  }
-
-  // Right Top 10 highlights (Gold / Green border)
-  const rightSlugs=new Set(currentRight.map(r=>r.slug));
-  for(const p of pts){
-    if(rightSlugs.has(p.slug)){
-      const x=xToPx(p.costPerTask), y=yToPx(p.intel);
-      ctx.fillStyle="#f39c12";
-      ctx.beginPath(); ctx.arc(x,y,4.5,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle="#0f1115"; ctx.lineWidth=1; ctx.stroke();
-      if(currentFreeSet.has(p.slug)) {
-        ctx.strokeStyle="#8fdb8f"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x,y,6.5,0,Math.PI*2); ctx.stroke();
-      }
-    }
-  }
-
-  canvas.onmousemove=(e)=>{
-    const r=canvas.getBoundingClientRect();
-    const mx=(e.clientX-r.left), my=(e.clientY-r.top);
-    let best=null, bestD=1e9;
-    for(const p of pts){
-      const x=xToPx(p.costPerTask), y=yToPx(p.intel);
-      const d=Math.hypot(x-mx,y-my);
-      if(d<12 && d<bestD){ bestD=d; best=p; }
-    }
-    if(best){
-      const freeFlag = currentFreeSet.has(best.slug) ? " 🆓 free twin available" : "";
-      const v = (best.intel/best.price).toFixed(1);
-      el('scatterTip').textContent = `${best.slug} — intel ${best.intel.toFixed(1)} · ${fmtPrice(best.price)} · cost/task ${fmtCostPerTask(best.price)} · value ${v}${freeFlag}`;
-      canvas.style.cursor="pointer";
-    } else { el('scatterTip').textContent=""; canvas.style.cursor="default"; }
-  };
-  canvas.onmouseleave=()=>{ el('scatterTip').textContent=""; };
-  canvas.onclick=(e)=>{
-    const r=canvas.getBoundingClientRect();
-    const mx=(e.clientX-r.left), my=(e.clientY-r.top);
-    let best=null, bestD=1e9;
-    for(const p of pts){
-      const x=xToPx(p.costPerTask), y=yToPx(p.intel);
-      const d=Math.hypot(x-mx,y-my);
-      if(d<12 && d<bestD){ bestD=d; best=p; }
-    }
-    if(best) window.open("https://artificialanalysis.ai/models/"+best.slug, "_blank");
-  };
+  svg.innerHTML=out+'<circle id="ring" r="9" fill="none" stroke="var(--text)" stroke-width="2" visibility="hidden"/>';
+}
+function nearest(e){
+  const r=el('scatter').getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  let best=null, d=24;
+  for(const p of plotted){ const q=Math.hypot(p.x-x,p.y-y)-(p.k?2:0); if(q<d){ d=q; best=p; } }
+  return best;
+}
+function showTip(p){
+  const tip=el('tip'), ring=el('ring');
+  tip.hidden=!p; el('scatter').style.cursor=p?"pointer":"";
+  if(!ring) return;
+  ring.setAttribute("visibility",p?"visible":"hidden");
+  if(!p) return;
+  ring.setAttribute("cx",p.x); ring.setAttribute("cy",p.y);
+  const m=p.m;
+  tip.innerHTML=`<b>${esc(m.name)}</b>${esc(m.provider)}<br>Score ${fmtNum(m.intel)}<br>${usd(m.task)} per task<br>${usd(m.price)} per 1M tokens${freeNames.has(m.base)?'<br><span class="good">Free version available</span>':""}`;
+  const W=el('scatter').clientWidth;
+  tip.style.left=Math.max(0,p.x+236>W?p.x-234:p.x+14)+"px";
+  tip.style.top=Math.max(0,Math.min(p.y-20,el('scatter').clientHeight-tip.offsetHeight))+"px";
 }
 
+// ---------- Load ----------
+function renderAge(){
+  const t=pickerStatus?.updated_utc?new Date(pickerStatus.updated_utc):lastDataTime;  // written by the sync job itself
+  if(!t||isNaN(t)){ el('age').textContent="Live data"; return; }
+  const min=Math.max(0,Math.round((Date.now()-t)/60000));
+  el('age').textContent="Data synced "+(min<60?min+" min ago":min<2880?Math.round(min/60)+" h ago":Math.round(min/1440)+" days ago");
+  el('age').className=min>1440?"warn":"";
+  el('age').title=t.toLocaleString();
+}
+let run=0;
 async function buildAll(force=false){
-  clearErr();
-  log("Fetching data (local-first OR + OpenCode + AA)…");
-  el('leftBody').textContent="Loading…";
-  el('rightBody').textContent="Loading…";
+  const mine=++run;
+  el('err').hidden=true; el('refreshBtn').disabled=true;
   try{
-    const [orData, opData, aaData] = await Promise.all([
-      fetchORModels(),
-      fetchOpencodeModels(),
-      fetchAA(force)
-    ]);
-    await fetchPickerStatus();
-    const orFree = buildFreeUniverse(orData);
-    const aaBySlug=new Map();
-    for(const m of aaData){ if(m.slug) aaBySlug.set(m.slug, m); }
-    log(`Loaded ${orData.length} OR models, ${opData.length} OpenCode, ${aaData.length} AA. Fetching uptime…`);
-    const uptimeMap = await fetchUptimeFor(orFree.map(m=>m.id));
-    renderLeft(orFree, opData, aaBySlug, uptimeMap);
-    renderRight(aaData);
-    {
-      const nStatus = pickerStatus && pickerStatus.free ? Object.keys(pickerStatus.free).length : 0;
-      const nActive = pickerStatus && pickerStatus.free ? Object.values(pickerStatus.free).filter(v=>v && v.active).length : 0;
-      log(`Done — ${orFree.length} OR free, ${opData.length} OpenCode, ${aaData.length} AA${nStatus?`, picker ${nActive}/${nStatus} active`:""}. Updated ${new Date().toLocaleTimeString()}.`);
-    }
+    const [orData,opData,aaData]=await Promise.all([fetchORModels(),fetchOpencodeModels(),fetchAA(force),fetchPickerStatus()]);
+    const orFree=buildFreeUniverse(orData), aaBySlug=new Map(aaData.filter(m=>m.slug).map(m=>[m.slug,m]));
+    freeGroups=buildFree(orFree,opData,aaBySlug);
+    freeNames=new Set(freeGroups.filter(g=>g.aa).map(g=>g.name));
+    paid=buildPaid(aaData,orData);
+    renderAge(); renderFree(); renderPaid();
+    log(`Loaded ${aaData.length} AA models (${paid.length} scored), ${orData.length} from OpenRouter and ${opData.length} from OpenCode.`);
+    // Uptime is one request per model, so fill it in after the tables are up.
+    fetchUptimeFor(orFree.map(m=>m.id)).then(up=>{
+      if(mine!==run) return;
+      for(const g of freeGroups) g.uptime=g.rows.map(r=>up[r.id]?.u1d).find(v=>v!=null)??null;
+      renderFree();
+    });
   }catch(e){
-    showErr(String(e.message||e));
-    el('leftBody').textContent="Failed — see error above.";
-    el('rightBody').textContent="Failed — see error above.";
-    log("Failed: "+e.message);
-  }
+    showErr("Couldn't load the data: "+(e.message||e));
+    if(!paid.length) for(const id of ['leftBody','rightBody']) el(id).innerHTML='<p class="empty">Nothing to show. Try Refresh.</p>';
+    el('age').textContent="Load failed";
+  }finally{ el('refreshBtn').disabled=false; }
 }
 
-// Controls wiring
-el('showUnrated').addEventListener('change', (e)=>{
-  showUnrated=e.target.checked;
-  if(lastLeftArgs){
-    renderLeft(lastLeftArgs.orFree, lastLeftArgs.opModels, lastLeftArgs.aaBySlug, lastLeftArgs.uptimeMap);
-    if(currentAA.length) drawScatter();
-  }
+// ---------- Controls ----------
+const setPref=(k,v)=>{ prefs[k]=v; savePrefs(); if(paid.length) renderPaid(); };
+el('modeSeg').onclick=e=>{ const v=e.target.dataset.v; if(v){ delete sorts.rightTable; setPref("mode",v); } };
+el('basisSeg').onclick=e=>{ const v=e.target.dataset.v; if(v){ delete sorts.rightTable; setPref("basis",v); } };
+el('intelThresh').oninput=e=>setPref("min",Number(e.target.value));
+el('group').onchange=e=>setPref("group",e.target.checked);
+el('moreBtn').onclick=()=>{ showAll=!showAll; renderPaid(); };
+el('refreshBtn').onclick=()=>buildAll(true);
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]");
+  if(!b) return;
+  let ok=true;
+  try{ await navigator.clipboard.writeText(b.dataset.copy); }catch{ ok=false; }
+  b.textContent=ok?"Copied":"Couldn't copy";
+  setTimeout(()=>{ b.textContent=b.dataset.copy; },1200);
 });
-el('intelThresh').addEventListener('input', (e)=>{
-  rightThresh=Number(e.target.value);
-  el('threshVal').textContent=String(rightThresh);
-  if(allAACandidates.length) applyRightFilters();
-});
-document.querySelectorAll('#modeToggle button').forEach(btn=>{
-  btn.onclick=()=>{
-    document.querySelectorAll('#modeToggle button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    rightMode=btn.dataset.mode;
-    if(allAACandidates.length) applyRightFilters();
-  };
-});
-
-el('refreshBtn').onclick=()=> buildAll(true);
-el('unratedClose').onclick=closeUnratedModal;
-el('unratedOverlay').addEventListener('click', (e)=>{ if(e.target===el('unratedOverlay')) closeUnratedModal(); });
-document.addEventListener('keydown', (e)=>{ if(e.key==="Escape") closeUnratedModal(); });
-window.addEventListener('resize', drawScatter);
-buildAll(false);
+const svgEl=el('scatter');
+svgEl.onpointermove=e=>showTip(nearest(e));
+svgEl.onpointerleave=e=>{ if(e.pointerType==="mouse") showTip(null); };
+svgEl.onclick=e=>{ const p=nearest(e); showTip(p); if(p&&e.pointerType==="mouse") window.open(aaUrl(p.m.slug),"_blank","noopener"); };
+const sizeWatch=new ResizeObserver(()=>drawScatter()); sizeWatch.observe(svgEl);
+const keyStatus=()=>{ el('keyStatus').textContent=getAAKey()?"Key saved":"No key saved"; };
+el('aaKey').value=getAAKey(); keyStatus();
+el('keyForm').onsubmit=e=>{ e.preventDefault(); const v=el('aaKey').value.trim(); if(v) localStorage.setItem(LS_KEY,v); keyStatus(); };
+el('clearKey').onclick=()=>{ localStorage.removeItem(LS_KEY); el('aaKey').value=""; keyStatus(); };
+buildAll();
 </script>
 </body>
 </html>
