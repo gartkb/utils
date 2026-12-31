@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-30T19:33Z",
+ "updated_utc": "2026-12-31T06:23Z",
  "source": "https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index",
  "models": {
   "QwQ-32B-Preview": 175.0,
@@ -535,6 +535,7 @@
   "tri-21b-think-preview": 197.8,
   "tri-21b-think-v0-5": 195.0,
   "trinity-large-thinking": 229.5,
-  "tulu3-405b": 163.6
+  "tulu3-405b": 163.6,
+  "xing4-1-flash": 326.2
  }
 }
