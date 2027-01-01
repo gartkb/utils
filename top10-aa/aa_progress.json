@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-31T19:51Z",
+ "updated_utc": "2027-01-01T06:55Z",
  "source": "https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index",
  "models": {
   "QwQ-32B-Preview": 175.0,
@@ -221,6 +221,7 @@
   "grok-4-6": 320.6,
   "grok-4-7-high": 321.5,
   "grok-4-fast-reasoning": 248.6,
+  "grok-5": 361.1,
   "grok-beta": 157.0,
   "grok-build-0-1-06-16": 279.5,
   "grok-code-fast-1": 218.0,
